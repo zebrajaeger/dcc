@@ -27,6 +27,13 @@ DccPacket dccSpeedPacket(uint16_t address, uint8_t speed, bool forward, bool eme
   return addressed(address, 0x40 | (forward ? 0x20 : 0) | bits);
 }
 
-DccPacket dccLightPacket(uint16_t address, bool lightOn) {
-  return addressed(address, 0x80 | (lightOn ? 0x10 : 0));
+DccPacket dccFunctionPacket(uint16_t address, uint8_t group, uint16_t functions) {
+  switch (group) {
+    case 0:  // 100DDDDD: F0 F4 F3 F2 F1
+      return addressed(address, 0x80 | ((functions & 1) << 4) | ((functions >> 1) & 0x0F));
+    case 1:  // 1011DDDD: F8 F7 F6 F5
+      return addressed(address, 0xB0 | ((functions >> 5) & 0x0F));
+    default:  // 1010DDDD: F12 F11 F10 F9
+      return addressed(address, 0xA0 | ((functions >> 9) & 0x0F));
+  }
 }

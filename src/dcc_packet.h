@@ -10,11 +10,13 @@ struct DccPacket {
 
 constexpr uint16_t DCC_MAX_ADDRESS = 10239;
 constexpr uint8_t DCC_MAX_SPEED = 28;
+constexpr uint8_t DCC_MAX_FUNCTION = 12;
+constexpr uint8_t DCC_FUNCTION_GROUPS = 3;
 
 DccPacket dccIdlePacket();
 
 // speed: 0 = Halt, 1..28 = Fahrstufe. emergency hat Vorrang vor speed.
 DccPacket dccSpeedPacket(uint16_t address, uint8_t speed, bool forward, bool emergency);
 
-// Funktionsgruppe 1, F1 bis F4 bleiben aus.
-DccPacket dccLightPacket(uint16_t address, bool lightOn);
+// functions: Bit n = Fn. group: 0 = F0-F4, 1 = F5-F8, 2 = F9-F12.
+DccPacket dccFunctionPacket(uint16_t address, uint8_t group, uint16_t functions);

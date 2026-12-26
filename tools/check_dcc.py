@@ -1,10 +1,14 @@
-"""Prüft das DCC-Signal mit dem Logic Analyzer (CH3=IN1, CH4=IN2, CH7=ENA).
+"""Prüft das DCC-Signal mit dem Logic Analyzer an den Messpins.
 
 Steuert den ESP32 über die serielle Konsole und dekodiert das gemessene Signal
-unabhängig von der Firmware. NUR OHNE angeschlossenen L298N ausführen: Der Test
-schaltet das Gleis ein und fährt.
+unabhängig von der Firmware. CH3 = GPIO16 (Kopie von IN1),
+CH4 = GPIO17 (Kopie von IN2), CH5 = GPIO5 (Kopie von ENA).
 
-Aufruf: %USERPROFILE%/.platformio/penv/Scripts/python.exe tools/check_dcc.py [COM11]
+ACHTUNG: Der volle Test schaltet das Gleis ein und fährt. Dafür das Netzteil des
+L298N ausschalten. Mit --stand prüft er nur Funktionen, ohne das
+Gleis einzuschalten und ohne Fahrbefehle.
+
+Aufruf: %USERPROFILE%/.platformio/penv/Scripts/python.exe tools/check_dcc.py [--stand] [COM11]
 """
 import os
 import re
@@ -17,6 +21,7 @@ import serial
 
 SIGROK = os.path.expandvars(r"%LOCALAPPDATA%\Programs\sigrok-cli\sigrok-cli.exe")
 MHZ = 4
+CH_IN1, CH_IN2, CH_ENABLE = 3, 4, 5
 IDLE = (0xFF, 0x00, 0xFF)
 errors = []
 
@@ -44,7 +49,7 @@ def channel(data, n):
 
 def decode(data):
     """Liefert Pakete als (Startzeit, Endzeit, Bytes) in µs; prüft Zeiten und Gegenphase."""
-    a = channel(data, 3)
+    a = channel(data, CH_IN1)
     runs = [(m.start() / MHZ, (m.end() - m.start()) / MHZ, m.group()[0] == 49)
             for m in re.finditer(rb"0+|1+", a)][1:-1]
     if runs and not runs[0][2]:
@@ -60,7 +65,7 @@ def decode(data):
     check(bits and bad == 0, f"{len(bits)} Bits, {bad} mit unzulässiger Zeit")
     if ones and zeros:
         print(f"          1-Halbbit {min(ones)}-{max(ones)} us, 0-Halbbit {min(zeros)}-{max(zeros)} us")
-    same = sum(1 for v in data if (v >> 3 & 1) == (v >> 4 & 1))
+    same = sum(1 for v in data if (v >> CH_IN1 & 1) == (v >> CH_IN2 & 1))
     check(same <= len(runs) * 2, f"IN1/IN2 gegenphasig ({same} von {len(data)} Abtastwerten gleich)")
 
     packets, i, count, broken = [], 0, 0, 0
@@ -96,8 +101,11 @@ def packet(*values):
 
 
 def main():
+    args = sys.argv[1:]
+    standing = "--stand" in args
+    ports = [a for a in args if not a.startswith("--")]
     port = serial.Serial()
-    port.port = sys.argv[1] if len(sys.argv) > 1 else "COM11"
+    port.port = ports[0] if ports else "COM11"
     port.baudrate, port.timeout, port.dtr, port.rts = 115200, 0.3, False, True
     port.open(); time.sleep(0.1); port.rts = False; time.sleep(1.5)
     print(port.read(port.in_waiting).decode("utf-8", "replace")[-160:])
@@ -107,29 +115,43 @@ def main():
         port.write(text.encode()); time.sleep(0.2)
         return port.read(port.in_waiting).decode("utf-8", "replace").strip()
 
+    def expected(speed, g1=0x80, g2=0xB0, g3=0xA0, address=(3,)):
+        return {packet(*address, value) for value in (speed, g1, g2, g3)}
+
+    long = (0xC3, 0xE8)
     # Name, Eingabe, erwartete Pakete außer Idle, Gleis ein?
-    steps = [
-        ("Start", "", {packet(3, 0x60), packet(3, 0x80)}, False),
-        ("Gleis ein", "ein\n", {packet(3, 0x60), packet(3, 0x80)}, True),
-        ("Stufe 1 vor", "v 1\n", {packet(3, 0x62), packet(3, 0x80)}, True),
-        ("Stufe 28, Licht", "v 28\nlicht an\n", {packet(3, 0x7F), packet(3, 0x90)}, True),
-        ("ungültige Stufe", "v 29\n", {packet(3, 0x7F), packet(3, 0x90)}, True),
-        ("Nothalt ohne Enter", "!", {packet(3, 0x61), packet(3, 0x90)}, True),
-        ("rückwärts Stufe 2", "rueck\nv 2\n", {packet(3, 0x52), packet(3, 0x90)}, True),
-        ("Adresse bei Fahrt gesperrt", "adr 5\n", {packet(3, 0x52), packet(3, 0x90)}, True),
-        ("lange Adresse 1000", "v 0\nadr 1000\n",
-         {packet(0xC3, 0xE8, 0x40), packet(0xC3, 0xE8, 0x90)}, True),
-        ("Gleis aus", "v 5\naus\n",
-         {packet(0xC3, 0xE8, 0x40), packet(0xC3, 0xE8, 0x90)}, False),
+    functions = [
+        ("Start", "", expected(0x60), False),
+        ("F1", "f 1 an\n", expected(0x60, 0x81), False),
+        ("F0, F4, F5, F12", "f 1 aus\nf 0 an\nf 4 an\nf 5 an\nf 12 an\n",
+         expected(0x60, 0x98, 0xB1, 0xA8), False),
+        ("F2, F3, F8, F9", "f 0 aus\nf 4 aus\nf 5 aus\nf 12 aus\nf 2 an\nf 3 an\nf 8 an\nf 9 an\n",
+         expected(0x60, 0x86, 0xB8, 0xA1), False),
+        ("F6, F7, F10, F11", "f 2 aus\nf 3 aus\nf 8 aus\nf 9 aus\nf 6 an\nf 7 an\nf 10 an\nf 11 an\n",
+         expected(0x60, 0x80, 0xB6, 0xA6), False),
+        ("ungültige Eingaben", "f 13 an\nf 1\nf 1 ein\nf an\n", expected(0x60, 0x80, 0xB6, 0xA6), False),
+        ("alle aus", "f 6 aus\nf 7 aus\nf 10 aus\nf 11 aus\n", expected(0x60), False),
     ]
+    driving = [
+        ("Gleis ein", "ein\n", expected(0x60), True),
+        ("Stufe 1 vor", "v 1\n", expected(0x62), True),
+        ("Stufe 28, Licht", "v 28\nlicht an\n", expected(0x7F, 0x90), True),
+        ("ungültige Stufe", "v 29\n", expected(0x7F, 0x90), True),
+        ("Nothalt ohne Enter", "!", expected(0x61, 0x90), True),
+        ("rückwärts Stufe 2", "rueck\nv 2\n", expected(0x52, 0x90), True),
+        ("Adresse bei Fahrt gesperrt", "adr 5\n", expected(0x52, 0x90), True),
+        ("lange Adresse 1000", "v 0\nadr 1000\n", expected(0x40, 0x90, address=long), True),
+        ("Gleis aus", "v 5\naus\n", expected(0x40, 0x90, address=long), False),
+    ]
+    steps = functions if standing else functions + driving
     try:
-        for name, text, expected, power in steps:
+        for name, text, wanted, power in steps:
             print(f"\n{name}: {send(text) if text else ''}")
             data = capture(300)
             packets = decode(data)
             seen = {p[2] for p in packets} - {IDLE}
-            check(seen == expected, "Inhalt " + ", ".join(bytes(p).hex(" ") for p in sorted(seen)))
-            level = channel(data, 7)
+            check(seen == wanted, "Inhalt " + ", ".join(bytes(p).hex(" ") for p in sorted(seen)))
+            level = channel(data, CH_ENABLE)
             check(level.count(b"1" if power else b"0") == len(level), f"ENA durchgehend {'high' if power else 'low'}")
             gaps = [q[0] - p[1] for n, p in enumerate(packets) for q in packets[n + 1:n + 4]
                     if p[2] != IDLE and q[2] != IDLE]
@@ -144,7 +166,7 @@ def main():
         check(len(data) >= 5000 * MHZ * 990, "Aufzeichnung vollständig")
         decode(data)
     finally:
-        port.write(b"!\naus\n"); port.flush(); time.sleep(0.2); port.close()
+        port.write(b"aus\n"); port.flush(); time.sleep(0.2); port.close()
     print(f"\nErgebnis: {len(errors)} Fehler")
     return bool(errors)
 

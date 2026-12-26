@@ -10,9 +10,10 @@ static constexpr uint16_t ONE_US = 58;
 static constexpr uint16_t ZERO_US = 100;
 static constexpr uint8_t PREAMBLE_BITS = 16;  // mindestens 14
 
-// Idle-Pakete dazwischen halten die 5 ms Abstand zwischen zwei Paketen an
-// dieselbe Adresse ein.
-enum Slot : uint8_t { SPEED, IDLE_1, FUNCTION, IDLE_2, SLOT_COUNT };
+// Je Funktionsgruppe: Fahren, Idle, Funktion, Idle. Die Idle-Pakete halten die
+// 5 ms Abstand zwischen zwei Paketen an dieselbe Adresse ein.
+static constexpr uint8_t SLOTS_PER_GROUP = 4;
+static constexpr uint8_t SLOT_COUNT = SLOTS_PER_GROUP * DCC_FUNCTION_GROUPS;
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static DccPacket slots[SLOT_COUNT];
@@ -65,10 +66,12 @@ static size_t IRAM_ATTR encode(const void *, size_t, size_t, size_t symbolsFree,
   return symbolsFree;
 }
 
-void dccSignalBegin(int pin, int invertedPin) {
-  slots[IDLE_1] = slots[IDLE_2] = dccIdlePacket();
-  if (slots[SPEED].length == 0) slots[SPEED] = dccIdlePacket();
-  if (slots[FUNCTION].length == 0) slots[FUNCTION] = dccIdlePacket();
+static uint32_t signalIndex;  // RMT-Ausgang in der GPIO-Matrix
+
+void dccSignalBegin(int pin) {
+  for (DccPacket &packet : slots) {
+    if (packet.length == 0) packet = dccIdlePacket();
+  }
 
   rmt_tx_channel_config_t channelConfig = {};
   channelConfig.gpio_num = static_cast<gpio_num_t>(pin);
@@ -79,9 +82,7 @@ void dccSignalBegin(int pin, int invertedPin) {
   rmt_channel_handle_t channel = nullptr;
   ESP_ERROR_CHECK(rmt_new_tx_channel(&channelConfig, &channel));
 
-  // Dasselbe RMT-Signal invertiert auf den zweiten Pin legen
-  pinMode(invertedPin, OUTPUT);
-  esp_rom_gpio_connect_out_signal(invertedPin, GPIO.func_out_sel_cfg[pin].func_sel, true, false);
+  signalIndex = GPIO.func_out_sel_cfg[pin].func_sel;
 
   rmt_simple_encoder_config_t encoderConfig = {};
   encoderConfig.callback = encode;
@@ -95,9 +96,17 @@ void dccSignalBegin(int pin, int invertedPin) {
   ESP_ERROR_CHECK(rmt_transmit(channel, encoder, &unused, sizeof(unused), &transmitConfig));
 }
 
-void dccSignalSetPackets(const DccPacket &speed, const DccPacket &function) {
+void dccSignalAddOutput(int pin, bool inverted) {
+  pinMode(pin, OUTPUT);
+  esp_rom_gpio_connect_out_signal(pin, signalIndex, inverted, false);
+}
+
+void dccSignalSetPackets(const DccPacket &speed,
+                         const DccPacket (&functions)[DCC_FUNCTION_GROUPS]) {
   portENTER_CRITICAL(&lock);
-  slots[SPEED] = speed;
-  slots[FUNCTION] = function;
+  for (uint8_t group = 0; group < DCC_FUNCTION_GROUPS; group++) {
+    slots[group * SLOTS_PER_GROUP] = speed;
+    slots[group * SLOTS_PER_GROUP + 2] = functions[group];
+  }
   portEXIT_CRITICAL(&lock);
 }
