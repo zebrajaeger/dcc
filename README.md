@@ -65,7 +65,14 @@ Serielle Konsole mit 115200 Baud. Nach dem Start ist das Gleis aus, Adresse 3.
 
 ## Getestete Lok
 
-Fleischmann, vermutlich 7370027 (BR 260, DB), Decoder ZIMO MX616, Adresse 3.
+Fleischmann 7370027 (BR 260, DB), Decoder ZIMO MX616, Adresse 3.
+Aufdruck unter der Lok: `U7370027-1` und `9 48 c5`.
+
+| Taste | Funktion |
+|---|---|
+| F0 | Licht, wechselt mit der Fahrtrichtung |
+| F3 | Rangiergang |
+| F12 | Anfahr- und Bremsverzögerung |
 
 - Das Licht (F0) ist auf beiden Seiten weiß, ein rotes Schlusslicht wurde nicht gefunden.
 - **Licht bleibt trotz `licht an` dunkel:** Mindestens eine der Funktionen F1 bis F12

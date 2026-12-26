@@ -17,7 +17,7 @@ Antworten werden hier eingetragen. „Vorschlag“ ist eine Empfehlung, noch kei
 
 | Nr. | Frage | Vorschlag | Antwort |
 |---|---|---|---|
-| 7 | Welche Lok, welcher Decoder, welche Adresse? | Werkseinstellung ist meist Adresse 3 | Fleischmann, vermutlich 7370027 (BR 260, DB), Decoder ZIMO MX616, fährt auf Adresse 3. Artikelnummer (7360027 oder 7370027) noch bestätigen |
+| 7 | Welche Lok, welcher Decoder, welche Adresse? | Werkseinstellung ist meist Adresse 3 | Fleischmann 7370027 (BR 260, DB), Decoder ZIMO MX616, Adresse 3 |
 | 8 | Welches Netzteil (Spannung, Strom)? | Etwa 14 bis 15 V DC mit Strombegrenzung; am L298N fallen grob 2 bis 3 V ab | Labornetzteil, 12 V, Strombegrenzung 0,5 A |
 | 9 | Wie werden Strommessung und Kurzschlussabschaltung gelöst? | Nötig vor dem Dauerbetrieb, z. B. Stromsensor am ADC | Für Versuche: Strombegrenzung des Labornetzteils. Dauerbetrieb: offen |
 | 10 | Sollen Decoder-Einstellungen (CVs) gelesen oder geschrieben werden? | Später; Lesen braucht die Strommessung | offen |
