@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+*.sr
+
+# Unterlagen Dritter, nur lokal (Links in Datasheets/source.md)
+Datasheets/*
+!Datasheets/source.md
