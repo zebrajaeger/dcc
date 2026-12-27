@@ -262,8 +262,8 @@ Falls die Schaltregler WLAN oder Messung stören, ist auf beiden Seiten ein Line
 - **Vorher die Ursache prüfen:** J15 ziehen und das DevKit über USB versorgen. Bleibt die Störung, liegt es
   nicht an U3.
 - **Wärme:** Geschätzt 0,12 A am ESP32 ergeben bei 12 V etwa 1 W, am RP2040 0,6 bis 1 W. Ohne Kühlfläche
-  (120 °C/W [16]) wäre das zu heiß. Im Layout an der Fahne je mindestens 6 cm² Kupfer vorsehen, mit
-  Durchkontaktierungen zur anderen Seite, und die Temperatur nachmessen.
+  (120 °C/W [16]) wäre das zu heiß. Vorgesehen sind an der Fahne je mindestens 6 cm² Kupfer. U8 hat im Layout
+  etwa 8 cm² auf beiden Seiten, unten durch Leitungen unterteilt, und liegt unter dem ESP32. Temperatur nachmessen.
 - **Strom aus dem Gleis:** Mit U9 braucht jede Platine 70 bis 125 mA statt 25 bis 43 mA. Ab etwa vier Platinen
   ist dann die eigene Modulversorgung (J16) nötig.
 - Eingang bis 18 V, für Keramikkondensatoren ausgelegt [16]. Der AMS1117 passt auf dieselben Anschlüsse,
@@ -331,8 +331,11 @@ wird erst nach dem Versuch auf dem Steckbrett.
   3 mm ohne Kupfer auf allen Lagen, nur U2 überbrückt sie. `dcc.kicad_dru` verlangt 2,5 mm Abstand zwischen
   beiden Seiten, die Prüfung in KiCad (DRC) meldet Verstöße.
 - Lagen: oben Bauteile, darunter Masse, dann Versorgung (12 V links, 3,3 V rechts), unten Leitungen und Masse.
-- Der ESP32 steckt auf Sockeln. Darunter liegen DRV8876, Sicherung und Verpolschutz. Dort nur flache Teile
-  verwenden (Annahme: höchstens etwa 6 mm), der Elko C1 steht deshalb daneben.
+- Der Leistungsteil (Sicherung, Verpolschutz, DRV8876) sitzt unten direkt an den Klemmen J1 und J2. So bleiben
+  die Wege kurz: J1 bis F1 etwa 8 mm, DRV8876 bis J2 etwa 12 mm je Leitung.
+- Der ESP32 steckt auf Sockeln. Darunter liegen am USB-Ende der Schaltregler U3 mit Spule L1 und der Platz für
+  U8, weit weg von der Antenne. Dort nur flache Teile verwenden (Annahme: höchstens etwa 6 mm), der Elko C1 steht
+  deshalb weiter unten.
 - Die Antenne des ESP32 zeigt nach oben. Die Fläche darunter ist bis zum Rand ohne Kupfer (31 × 16 mm). Am
   Befestigungsloch H1 daneben am besten eine Kunststoffschraube verwenden, Metall könnte die Antenne stören. Die Lage der Antenne zu den
   Steckleisten ist angenommen und am Board nachzumessen, ebenso der Platz für den USB-Stecker.
@@ -353,7 +356,7 @@ wird erst nach dem Versuch auf dem Steckbrett.
 - **Leitungen:** Schaltregler, Quarz, USB am RP2040, Gleisstrom und Eingang sind gezielt verlegt, der Rest mit
   Freerouting 2.6.0. Alle Leitungen liegen außen, die inneren Lagen sind durchgehende Flächen (nur von
   Durchkontaktierungen unterbrochen).
-  - Breite im Strompfad: Gleis A 2,2 mm, Abschnitte 1,5 mm, 12-V-Eingang 1,0 bis 1,5 mm, Brückenausgang 1,0 mm. Direkt
+  - Breite im Strompfad: Gleis A 2,2 mm, Abschnitte 1,5 mm, 12-V-Eingang 1,5 bis 2 mm, Brückenausgang etwa 1 mm. Direkt
     an den Pins des DRV8876 sind es auf wenigen Millimetern 0,4 mm, mehr lässt der Pinabstand nicht zu. Die
     Erwärmung ist nicht berechnet und beim Aufbau zu messen.
   - Signale: mindestens 0,13 mm breit, Abstand mindestens 0,125 mm, Durchkontaktierungen mit 0,3 mm Loch. Keine
@@ -369,8 +372,35 @@ Netzliste erzeugt.
   An J11 bis J14 führt B über den Messwiderstand des Abschnitts.
 - **A, B** an J6 und J7: Busleitungen. Der Bezug läuft über Schiene B, eine Masseklemme gibt es nicht.
 - **GND** auf der rechten Hälfte ist Schiene B, nicht die Masse des Netzteils. Beide nie verbinden.
+- **A, B** an J22: Steuersignale für einen externen Treiber, nicht das Gleis.
 - **K1A bis K2B** an J20: Komparatoren der Abschnitte 1 und 2 (KOMP_1A bis KOMP_2B).
 - **JP5, JP6 „Ruhe A/B“:** Ruhepegel des Busses, nur auf der Zentrale. **JP4 „Abschluss“:** 120 Ω, nur an den Enden.
+
+### Externer Treiber (J22)
+
+An J22 lässt sich statt des DRV8876 ein anderer Motortreiber betreiben. Die Leiste führt nur Steuersignale mit
+3,3 V, Bezug ist die Masse des Netzteils. Bisher nur gezeichnet, mit keinem Treiber erprobt.
+
+| Pin | Aufdruck | Signal | Zweck |
+|---|---|---|---|
+| 1 | GND | GND_NT | Masse Netzteil |
+| 2 | 3V3 | +3V3_ESP | nur für die Logik des Treibers |
+| 3 | EN | DCC_EN (GPIO19) | geplant: high = Gleis angesteuert, low = Cutout |
+| 4 | SLEEP | GLEIS_EIN (GPIO23) | high = Gleis ein, low = aus |
+| 5 | A | GPIO16 | DCC-Signal |
+| 6 | B | GPIO17 | DCC-Signal invertiert |
+
+- **A und B sind Eingangssignale für den Treiber,** nicht der Gleisausgang. Sie passen zu Treibern mit zwei
+  Eingängen (IN1/IN2). Ein Treiber mit PH/EN braucht nur A (an PH) und EN.
+- Der externe Treiber bekommt seine Motorspannung direkt vom Netzteil, nicht über J22. Die Massen müssen verbunden sein.
+- Seine Ausgänge gehen direkt ans Gleis und an J8. **J2 bleibt dann frei:** Zwei Brücken nie parallel schalten,
+  das wäre ein Kurzschluss zwischen den Treibern. Der DRV8876 läuft ohne Last mit, weil er dieselben Signale bekommt.
+- Strombegrenzung und Fehlermeldung des DRV8876 wirken dann nicht. Der externe Treiber braucht einen eigenen
+  Kurzschlussschutz.
+- An SLEEP darf kein Pull-up hängen (R6 zieht mit 4,7 kΩ nach Masse), sonst kann das Gleis bei stehendem ESP32
+  angehen. Aus demselben Grund dort keinen Logic Analyzer anschließen.
+- Mit der heutigen Firmware führt EN (GPIO19) noch das invertierte DCC-Signal. Vor dem ersten Betrieb die
+  Firmware anpassen, siehe [Firmware](#firmware).
 
 ### Programmieren und Fehlersuche
 
@@ -390,7 +420,7 @@ Netzliste erzeugt.
   verbunden, schließt er die Brücke kurz. USB und SWD nur bei abgeklemmtem Gleis.
 - **Messen im Betrieb an J20** nur mit galvanisch getrenntem USB (USB-Isolator) vor dem Analyzer. J19 und J20
   nie mit demselben Analyzer gleichzeitig verbinden.
-- Nicht herausgeführt, weil die Pull-ups des Analyzers stören: `GLEIS_EIN` (das Gleis könnte bei stehendem ESP32
+- Nicht an den Analyzer-Leisten, weil dessen Pull-ups stören: `GLEIS_EIN` (das Gleis könnte bei stehendem ESP32
   angehen) und `DCC_LESEN` (Spannungsteiler). Das mitgelesene DCC-Signal kann die Firmware an DEBUG ausgeben.
 
 ## Anschluss für Signale und Weichen (I2C)
