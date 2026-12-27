@@ -7,7 +7,8 @@ stammen aus Norm oder Datenblatt, alle anderen sind gerechnet oder Startwerte.
 
 - Eine Brücke versorgt alle Abschnitte. Bei einem Kurzschluss dürfen alle ausfallen.
 - Richtwert: etwa 10 Abschnitte.
-- Leistungsteil und Erkennung sind getrennt. Der Leistungsteil liefert nur Gleisspannung,
+- Eine gemeinsame Platine für Zentrale und Module, **höchstens 100 × 100 mm**.
+- Leistungsteil und Erkennung sind elektrisch getrennt. Der Leistungsteil liefert nur Gleisspannung,
   Kurzschlussschutz und die RailCom-Pause (Cutout).
 - Die Platinen werden bei JLCPCB bestückt bestellt. Gängige, vorrätige Bauteile gehen vor,
   ein günstiger Preis ist erwünscht. „Basic“-Teile bevorzugen, wenige verschiedene
@@ -174,6 +175,33 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
 - CAN wäre möglich, der RP2040 hat aber keinen CAN-Controller. ESP-NOW wurde verworfen: Es
   braucht je Modul einen ESP32 und teilt sich den Funkkanal mit dem WLAN der Zentrale.
 
+## Gemeinsame Platine
+
+Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück nötig.
+
+| Bereich | Masse | Inhalt | Zentrale | Weitere Platinen |
+|---|---|---|---|---|
+| Steuerung und Leistung | Netzteil | Steckplatz für das ESP32 DevKit, DRV8876 | in Betrieb | ungenutzt, ohne ESP32 |
+| Bus | Netzteil | SP3485, 3,3-V-Regler | in Betrieb | in Betrieb |
+| Sensoren | Schiene B | RP2040, vier Abschnitte, eigener 3,3-V-Regler | in Betrieb | in Betrieb |
+
+- **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur die drei
+  Optokoppler zwischen SP3485 und RP2040 überbrücken die Grenze.
+- Auch auf der Zentrale sprechen ESP32 und RP2040 nur über den Bus. Der ESP32 braucht dafür einen
+  eigenen Bustreiber, also einen zweiten SP3485. Alle RP2040 laufen mit derselben Firmware.
+- **Brückenausgang und Gleiseingang haben getrennte Klemmen.** Auf der Zentrale verbinden zwei
+  Drähte beide, auf den anderen Platinen bleibt der Brückenausgang frei. Nie zwei Brücken an
+  dasselbe Gleis anschließen. Eine stärkere Brücke lässt sich so später extern anschließen.
+- Ohne ESP32 halten die Pull-downs den DRV8876 abgeschaltet, 12 V werden dort nicht angeschlossen.
+- **Bestückung:** Vorgesehen ist, alle Platinen gleich zu bestücken und nur den ESP32 wegzulassen.
+  Zwei Varianten wären vermutlich zwei Aufträge mit doppelter Einrichtung und doppelten
+  Gebühren, der Leistungsteil kostet nur etwa 1 bis 2 $ je Platine. JLCPCB bestückt ab 2 Stück [7].
+  Ob ein Auftrag verschiedene Bestückungen erlaubt, vor der Bestellung klären.
+- **Größe:** JLCPCB nennt für einzelne Platinen bis 102 × 102 mm einen Sonderpreis [8]. Der Platz ist
+  noch nicht mit einem Layout geprüft, dürfte aber reichen. Die Klemmen gehören an die Ränder.
+- **Offen:** woher die 5 V für ESP32 und Bus kommen, vom USB-Anschluss des DevKits oder von einem
+  Schaltregler an den 12 V.
+
 ## Bauteile bei JLCPCB
 
 Abfrage vom 27.12.2026. Mit * markierte Werte stammen aus dem Fremdverzeichnis
@@ -192,9 +220,10 @@ Bestellung neu prüfen.
 | AMS1117-3.3 | C6186 | 2 | 823.700* | 0,21 $* | Basic |
 | Quarz 12 MHz, X322512MSB4SI | C9002 | 1 | 426.400* | 0,10 $* | Basic |
 
-Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended.
+Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Für den Busanschluss des
+ESP32 kommt ein zweiter SP3485EN je Platine dazu.
 
-**Kosten:** grob 5 bis 6 $ Bauteile je Modul. Je Bestellung kommen etwa 12 bis 15 $ für
+**Kosten:** grob 7 bis 8 $ Bauteile je Platine mit Leistungsteil. Je Bestellung kommen etwa 15 bis 18 $ für
 Extended-Sorten und etwa 10 $ Einrichtung dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst
 löten.
 
@@ -233,7 +262,7 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 3. Cutout erzeugen und mit dem Analyzer nachmessen.
 4. CVs schreiben können, RailCom im Decoder einschalten (CV 29, Bit 3), Empfang mit
    einem MX3502S testen.
-5. Erst danach Platine entwerfen und bestellen.
+5. Erst danach die gemeinsame Platine entwerfen und bestellen. Ein Fehler betrifft alle Platinen.
 
 ## Quellen
 
@@ -244,3 +273,5 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [4] [Datenblatt MX3502S](https://www.maxinmicro.com/action/download?file=96)
 - [5] [Datenblatt LM393](https://www.ti.com/lit/gpn/lm393)
 - [6] [Datenblatt TLV3502](https://www.ti.com/lit/gpn/tlv3502)
+- [7] [JLCPCB, Prototypen-Bestückung](https://jlcpcb.com/solutions/pcb-prototype-assembly)
+- [8] [JLCPCB, Aufpreise](https://jlcpcb.com/help/article/In-what-cases-will-there-be-charged-extra)
