@@ -323,8 +323,9 @@ Vor dem Layout zu klären:
 
 ## Platine
 
-[hardware/dcc.kicad_pcb](../hardware/dcc.kicad_pcb), 91 × 100 mm, vier Lagen. **Stand 27.12.2026: Bauteile platziert,
-Leitungen noch nicht gezogen.** So nicht bestellbar.
+[hardware/dcc.kicad_pcb](../hardware/dcc.kicad_pcb), 91 × 100 mm, vier Lagen. **Stand 27.12.2026: Bauteile platziert
+und alle Leitungen verlegt, Prüfung in KiCad (DRC) ohne Befund.** Nicht aufgebaut und nicht gemessen, bestellt
+wird erst nach dem Versuch auf dem Steckbrett.
 
 - Links Netzteil-Masse (ESP32, DRV8876, U3), rechts Schiene B (RP2040, Messkanäle, Bus, U6). Dazwischen
   3 mm ohne Kupfer auf allen Lagen, nur U2 überbrückt sie. `dcc.kicad_dru` verlangt 2,5 mm Abstand zwischen
@@ -349,7 +350,15 @@ Leitungen noch nicht gezogen.** So nicht bestellbar.
     Festigkeit ist geschätzt.
 - `hardware/dcc.pretty` enthält den DIP-Schalter mit freigegebenem Platz für die Lötbrücken und die
   USB-C-Buchse, beide abgeleitet aus der KiCad-Bibliothek (CC-BY-SA 4.0).
-- Offen: Leitungen, Durchkontaktierungen an den Kühlflächen von U8 und U9, Prüfung der Leiterbahnbreiten.
+- **Leitungen:** Schaltregler, Quarz, USB am RP2040, Gleisstrom und Eingang sind gezielt verlegt, der Rest mit
+  Freerouting 2.6.0. Alle Leitungen liegen außen, die inneren Lagen sind durchgehende Flächen (nur von
+  Durchkontaktierungen unterbrochen).
+  - Breite im Strompfad: Gleis A 2,2 mm, Abschnitte 1,5 mm, 12-V-Eingang 1,0 bis 1,5 mm, Brückenausgang 1,0 mm. Direkt
+    an den Pins des DRV8876 sind es auf wenigen Millimetern 0,4 mm, mehr lässt der Pinabstand nicht zu. Die
+    Erwärmung ist nicht berechnet und beim Aufbau zu messen.
+  - Signale: mindestens 0,13 mm breit, Abstand mindestens 0,125 mm, Durchkontaktierungen mit 0,3 mm Loch. Keine
+    sitzt in einer Lötfläche, ausgenommen die Kühlflächen unter U1 und U5.
+  - U3 ist gegenüber der ersten Platzierung gedreht, damit der Weg zur Spule L1 kurz und gerade ist.
 
 ### Aufdruck
 
@@ -468,7 +477,7 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 3. Cutout erzeugen und mit dem Analyzer nachmessen.
 4. CVs schreiben können, RailCom im Decoder einschalten (CV 29, Bit 3), Empfang mit
    einem MX3502S testen.
-5. Erst danach die gemeinsame Platine bestellen. Das Layout ist begonnen und wird an die Ergebnisse angepasst. Ein Fehler betrifft alle Platinen.
+5. Erst danach die gemeinsame Platine bestellen. Das Layout ist fertig verlegt und wird an die Ergebnisse angepasst. Ein Fehler betrifft alle Platinen.
 
 ## Quellen
 
