@@ -214,9 +214,29 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 386 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 395 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
+
+### Verpolschutz am 12-V-Eingang
+
+Drei Möglichkeiten liegen auf der Platine parallel, **nur eine wird bestückt oder geschlossen**:
+
+| Variante | Bestückung | Verlust bei 1 A (gerechnet) |
+|---|---|---|
+| Schottky-Diode (Vorgabe) | D1, SS34 (C8678) | etwa 0,4 bis 0,5 V, 0,5 W |
+| P-Kanal-MOSFET | Q1, AO3401A (C15127), R7 10 kΩ, R8 15 kΩ | höchstens 60 mV, 0,06 W |
+| kein Schutz | Lötbrücke JP7 | keiner |
+
+- Q1, R7 und R8 sind im Schaltplan als „nicht bestückt“ markiert. Für die MOSFET-Variante die Markierung
+  dort entfernen und bei D1 setzen. Alle Teile sind Basic.
+- R7 und R8 teilen die Gatespannung: -4,8 V bei 12 V. Der AO3401A verträgt höchstens ±12 V [12], ohne Teiler
+  wäre er bei 12 V schon an der Grenze.
+- Der AO3400A (N-Kanal) müsste in die Masseleitung. Über die USB-Masse des ESP32 ließe er sich
+  umgehen, deshalb der P-Kanal-Typ in der Plusleitung.
+- **JP7 hebt den Schutz auf**, auch wenn D1 oder Q1 bestückt ist.
+
+### Offene Punkte
 
 Vor dem Layout zu klären:
 
@@ -308,3 +328,4 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [9] Raspberry Pi, „Hardware design with RP2040“ (RP-008279)
 - [10] [Datenblatt CA-IS372x, Version 1.08](https://www.chipanalog.com/Public/Uploads/uploadfile/files/20250215/CAIS372xdatasheetVersion1.08.pdf) (chinesisch)
 - [11] [Datenblatt ISO7721](https://www.ti.com/lit/gpn/iso7721)
+- [12] [Datenblatt AO3401A](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf)
