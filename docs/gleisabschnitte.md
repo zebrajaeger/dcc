@@ -89,7 +89,7 @@ Schiene A ──┬── Diode ── Elko ── TPS54202 ── 3,3 V (Modul)
             └── 47 kΩ ──┬── GPIO: DCC-Signal mitlesen
                         └── 15 kΩ und Klemmdiode ── Modulmasse
 
-Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
+Schiene B = Modulmasse ──┬── R 5 Ω ────┬── Abschnitt n
                          ├── D1 ──>|───┤
                          └── D2 ──|<───┤
                                        │
@@ -112,16 +112,19 @@ Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
 Der Widerstand misst kleine Ströme, die Dioden begrenzen den Spannungsabfall. Gerechnet mit
 einem einfachen Modell für Siliziumdioden:
 
-| Strom | Bedeutung | 4,7 Ω | 10 Ω | 22 Ω |
+| Strom | Bedeutung | 5 Ω | 10 Ω | 22 Ω |
 |---|---|---|---|---|
-| 1 mA | Wagenachse mit etwa 10 kΩ | 4,7 mV | 10 mV | 22 mV |
-| 24 mA | RailCom, kleinster Sendestrom | 113 mV | 235 mV | 0,5 V |
-| 34 mA | RailCom, Höchstwert | **160 mV** | 338 mV | 582 mV |
+| 1 mA | Wagenachse mit etwa 10 kΩ | 5 mV | 10 mV | 22 mV |
+| 24 mA | RailCom, kleinster Sendestrom | 120 mV | 235 mV | 0,5 V |
+| 34 mA | RailCom, Höchstwert | **170 mV** | 338 mV | 582 mV |
 | 300 mA | Lok fährt | 0,77 V | 0,80 V | 0,81 V |
 | 1 A | Strombegrenzung | 0,89 V | 0,89 V | 0,90 V |
 
-- RailCom erlaubt am Detektor höchstens 200 mV bei 34 mA [1]. **4,7 Ω passt**, 5,6 Ω (190 mV)
+- RailCom erlaubt am Detektor höchstens 200 mV bei 34 mA [1]. **5 Ω passt**, 5,6 Ω (190 mV)
   wäre schon knapp.
+- Gebaut wird er aus **zwei Widerständen mit 10 Ω parallel** (R31 mit R35 bis R34 mit R38, Größe 0805). Beide
+  sind Basic-Teile, 4,7 Ω in 1206 wäre bei JLCPCB Extended. Bei 1 A (0,89 V) nimmt jeder etwa 0,08 W auf,
+  erlaubt sind 0,125 W.
 - Dioden: Silizium, 3 A (S3MB). Schottky-Dioden leiten zu früh und verfälschen RailCom.
 - Im Fahrbetrieb fehlen der Lok knapp 0,8 V, das lässt sich am Netzteil ausgleichen.
 - RailCom-Betrieb mit hohem Strom (CV 28, Bit 6; bis 68 mA) muss aus bleiben.
@@ -133,9 +136,9 @@ Fahrbetrieb bleibt der Knoten zwischen -0,16 und 1,32 V.
 
 | | Signal am Knoten |
 |---|---|
-| Wagenachse, 1 mA | 3,9 mV, knapp 5 ADC-Stufen |
-| RailCom, 24 mA | 93 mV |
-| RailCom, 34 mA | 132 mV |
+| Wagenachse, 1 mA | 4,1 mV, etwa 5 ADC-Stufen |
+| RailCom, 24 mA | 99 mV |
+| RailCom, 34 mA | 140 mV |
 
 - **Besetzt:** Der ADC misst in der Mitte beider Halbbits. Die Differenz ist unabhängig von
   Toleranzen der Ruhelage. Über viele Messungen mitteln.
@@ -474,7 +477,7 @@ Bestellung neu prüfen.
 | Flash W25Q16JVSSIQ | C131025 | 1 | 31.100 | 1,29 $ | Extended |
 | Doppelkomparator MX3502S | C19269867 | 4 | 16.900 | 0,32 $ | Extended |
 | Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Preferred* |
-| 4,7 Ω 1206, RC1206FR-074R7L | C137258 | 4 | 185.500* | 0,02 $* | Extended |
+| 10 Ω 0805, 0805W8F100JT5E | C17415 | 8 | 2.923.600* | 0,004 $* | Basic |
 | Digitaler Isolator CA-IS3722HS | C428879 | 1 | 34.500* | 0,46 $* | Extended |
 | SP3485EN | C8963 | 1 | 319.000 | 0,23 $ | Basic |
 | Schaltregler TPS54202DDCR | C191884 | 2 | 67.700* | 0,18 $* | Extended |
@@ -486,8 +489,9 @@ Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Alle übr
 LCSC-Nummer im Schaltplan.
 
 **Kosten,** nach der Stückliste im Schaltplan mit Preisen aus dem Fremdverzeichnis*: etwa 9 $ Bauteile je
-Platine ohne Klemmen. Je Bestellung kommen etwa **36 $ für 12 Extended-Sorten** und etwa 10 $ Einrichtung
-dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst löten.
+Platine ohne Klemmen. Je Bestellung kommen etwa **37 $ für 12 Extended-Sorten** und etwa 10 $ Einrichtung
+dazu (Bestückungsart „Economic“; bei „Standard“ kostet jede Sorte 1,53 $, auch Basic),
+außerdem Platinen, Versand und Zoll. Klemmen selbst löten.
 
 Nicht gewählt:
 

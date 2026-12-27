@@ -6,12 +6,13 @@ Erzeugt am 27.12.2026 aus `hardware/dcc.kicad_pcb`. Nach jeder Änderung an der 
 | Datei | Zweck |
 |---|---|
 | `gerber.zip` | Leiterplatte: Kupfer, Lötstopp, Aufdruck, Paste, Umriss mit Schlitzen, Bohrungen |
-| `bom.csv` | Stückliste, 46 Sorten, 126 Teile |
-| `cpl.csv` | Position und Drehung der 126 Teile |
+| `bom.csv` | Stückliste, 46 Sorten, 130 Teile |
+| `cpl.csv` | Position und Drehung der 130 Teile |
 
 ## Einstellungen
 
 - 4 Lagen, 91 × 100 mm, 1,6 mm. Lagenfolge: F_Cu, In1 (Masse), In2 (Versorgung), B_Cu.
+- Bestückungsart „Economic“, falls angeboten. Bei „Standard“ kostet jede Sorte Rüstgebühr, auch Basic.
 - Bestückung: nur Oberseite. Falls angeboten, die Platzierung vor der Fertigung bestätigen lassen
   („Confirm Parts Placement“).
 - Kleinste Bohrung 0,2 mm bei 0,5 mm Durchmesser (16 Stück unter U1 und U5). Zeigt JLCPCB dafür einen Aufpreis

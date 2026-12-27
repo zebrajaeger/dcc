@@ -25,7 +25,7 @@
 	(text "12-V-Eingang, DRV8876, 3,3 V und Steckplatz ESP32\nMasse: Netzteil. Auf Platine 2 und 3 ungenutzt." (exclude_from_sim no) (at 35.56 60.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "1eb85346-d562-5128-a4ba-7af25ee82aee"))
 	(text "RP2040, Flash, Quarz, Adresse\nMasse: Schiene B" (exclude_from_sim no) (at 226.06 60.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "b3661793-cde8-5c98-87b6-3c7b774bd53c"))
 	(text "3,3 V aus dem Gleis, Isolator, RS-485\nEinzige Stelle zwischen beiden Massen: U2 (getrennt)" (exclude_from_sim no) (at 35.56 149.86 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "3de1c0d3-3fe0-55a2-a1ae-54e15d4b2f84"))
-	(text "4 × 4,7 Ω, Dioden, Fensterkomparator MX3502S\nMasse: Schiene B" (exclude_from_sim no) (at 226.06 149.86 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "cfc8c645-c420-59ad-8856-163323ab54bc"))
+	(text "4 × 5 Ω (je 2 × 10 Ω), Dioden, Fensterkomparator MX3502S\nMasse: Schiene B" (exclude_from_sim no) (at 226.06 149.86 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "cfc8c645-c420-59ad-8856-163323ab54bc"))
 	(text "Gemeinsame Platine für Zentrale und Gleismodule, höchstens 100 × 100 mm\nEntwurf: nur gezeichnet und gerechnet, nicht aufgebaut oder gemessen" (exclude_from_sim no) (at 30.48 17.78 0) (effects (font (size 3.5 3.5)) (justify left top)) (uuid "f5311665-9441-5415-afd5-83e3d45a7583"))
 	(sheet_instances (path "/" (page "1")))
 	(embedded_fonts no)
