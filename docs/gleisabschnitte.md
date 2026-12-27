@@ -249,6 +249,23 @@ aufheben.
 - Im Layout die Regler und Spulen von den Messkanälen fernhalten.
 - Der XL1509-3.3 schied aus: Er braucht 1,5 V Abstand zwischen Ein- und Ausgang [14], das reicht über USB nicht.
 
+### Notlösung: Linearregler
+
+Falls die Schaltregler WLAN oder Messung stören, ist auf beiden Seiten ein Linearregler LDL1117S33R
+(C435835, SOT-223) vorgesehen, aber **nicht bestückt**: U8 ersetzt U3, U9 ersetzt U6.
+
+- **Umbau:** Regler auflöten **und** Lötbrücke schließen (JP13 bei U8, JP14 bei U9). Die Brücke schaltet den
+  Schaltregler ab. Nie beide gleichzeitig arbeiten lassen. Kondensatoren und Steckbrücke J15 bleiben gleich.
+- **Vorher die Ursache prüfen:** J15 ziehen und das DevKit über USB versorgen. Bleibt die Störung, liegt es
+  nicht an U3.
+- **Wärme:** Geschätzt 0,12 A am ESP32 ergeben bei 12 V etwa 1 W, am RP2040 0,6 bis 1 W. Ohne Kühlfläche
+  (120 °C/W [16]) wäre das zu heiß. Im Layout an der Fahne je mindestens 6 cm² Kupfer vorsehen, mit
+  Durchkontaktierungen zur anderen Seite, und die Temperatur nachmessen.
+- **Strom aus dem Gleis:** Mit U9 braucht jede Platine 70 bis 125 mA statt 25 bis 43 mA. Ab etwa vier Platinen
+  ist dann die eigene Modulversorgung (J16) nötig.
+- Eingang bis 18 V, für Keramikkondensatoren ausgelegt [16]. Der AMS1117 passt auf dieselben Anschlüsse,
+  darf aber nur 15 V und fordert laut Datenblatt einen Tantalkondensator.
+
 ## Schaltplan
 
 KiCad 10, [hardware/dcc.kicad_pro](../hardware/dcc.kicad_pro), vier Blätter: Leistungsteil und ESP32,
@@ -256,7 +273,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 461 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 471 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -285,8 +302,15 @@ Vor dem Layout zu klären:
 - **ESP32 DevKit:** 30 Pins, Reihenabstand etwa 25 mm gemessen, im Raster also 25,4 mm. Vor der Bestellung
   das Board auf einen 1:1-Ausdruck stecken. Die Pinfolge ist mit dem Board verglichen
   und stimmt (TX2 und RX2 sind dort mit D17 und D16 beschriftet).
-- **SM712:** übliche Pinbelegung verwendet, nicht mit dem Datenblatt verglichen.
-- **Lötflächen** aller Gehäuse mit den Datenblättern vergleichen, vor allem DRV8876.
+- **Pinbelegungen und Lötflächen** sind mit den Datenblättern der gewählten Teilenummern verglichen
+  (27.12.2026), auch SM712 und BAT54S. Keine Verdrahtungsfehler gefunden. Ausnahmen und Hinweise:
+  - Sicherung F1: Der Hersteller empfiehlt größere Flächen als die Standardform (außen 7,0 mm, 3,45 mm
+    Abstand). Verwendet wird die größte passende KiCad-Form (außen 5,75 mm).
+  - Qwiic-Buchse J17: Im Datenblatt bei LCSC fehlen die Maßzahlen. Verwendet wird die KiCad-Form für genau
+    diese Buchse, die Maße sind nicht unabhängig geprüft.
+  - LED D6: Das Datenblatt zählt den Pluspol als Pin 1, KiCad den Minuspol. Die Drehung in der
+    Bestückungsvorschau von JLCPCB prüfen, ebenso bei allen anderen gepolten Teilen.
+  - Bei einfachen Widerständen und Kondensatoren wurde nur die Baugröße geprüft.
 - **Quarz:** ABM8-272-T3, weil Raspberry Pi die Beschaltung genau dafür angibt [9]. Der Basic-Quarz
   C9002 (20 pF statt 10 pF) spart etwa 0,50 $ und eine Extended-Sorte, müsste aber selbst erprobt werden.
 - **Sicherung:** selbstrückstellend, 2 A. Mit dem Netzteil abstimmen.
@@ -395,3 +419,4 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [13] [Datenblatt TPS54202](https://www.ti.com/lit/gpn/tps54202)
 - [14] [Datenblatt XL1509](https://www.xlsemi.com/datasheet/XL1509-EN.pdf)
 - [15] [Datenblatt SP3485](https://www.maxlinear.com/ds/sp3485.pdf)
+- [16] [Datenblatt LDL1117](https://www.st.com/resource/en/datasheet/ldl1117.pdf)
