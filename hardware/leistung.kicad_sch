@@ -2216,7 +2216,7 @@
 	)
 	(wire (pts (xy 299.72 137.16) (xy 297.18 137.16)) (stroke (width 0) (type default)) (uuid "c6d4cf79-aaeb-50d1-b800-7cb8b262b844"))
 	(wire (pts (xy 299.72 139.7) (xy 297.18 139.7)) (stroke (width 0) (type default)) (uuid "869c3903-1277-521c-b5f9-aacb34664983"))
-	(text "Belegung für DevKit mit 30 Pins angenommen.\nVor dem Layout Pinfolge und Reihenabstand am Board nachmessen.\nJ5 nicht zusammen mit USB am DevKit verwenden, solange das nicht geprüft ist." (exclude_from_sim no) (at 213.36 149.86 0) (effects (font (size 1.8 1.8)) (justify left top)) (uuid "6929cc58-273d-5f80-84c6-e72aaa63be38"))
+	(text "Belegung für DevKit mit 30 Pins.\nVor dem Layout Pinfolge und Reihenabstand am Board nachmessen.\nJ5 nicht zusammen mit USB am DevKit verwenden, solange das nicht geprüft ist." (exclude_from_sim no) (at 213.36 149.86 0) (effects (font (size 1.8 1.8)) (justify left top)) (uuid "6929cc58-273d-5f80-84c6-e72aaa63be38"))
 	(symbol (lib_id "power:PWR_FLAG") (at 220.98 193.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c25ab33b-4315-5579-96fe-6ae698682ab4")
 		(property "Reference" "#FLG298" (at 220.98 191.04 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Value" "PWR_FLAG" (at 220.98 189.23 0) (effects (font (size 1.27 1.27))))

@@ -168,9 +168,11 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
 
 - RS-485 mit SP3485, nur zwei Leitungen (A, B). Als gemeinsamer Bezug dient Schiene B, die ohnehin zu
   jedem Modul führt. Zwischen den Modulen ist deshalb keine Trennung nötig.
-- **Getrennt wird nur einmal:** Zwei Optokoppler verbinden den ESP32 mit dem RP2040 der Zentrale
+- **Getrennt wird nur einmal:** Ein digitaler Isolator (CA-IS3722HS) verbindet den ESP32 mit dem RP2040 der Zentrale
   (serielle Schnittstelle, GPIO25 und GPIO26). Dieser RP2040 hat Adresse 0 und fragt die anderen ab.
-- Startwert für die Optokoppler sind 9600 bis 19200 Baud, die Grenze ist zu messen.
+- **Geschwindigkeit:** Startwert auf beiden Strecken sind 115200 Baud. Der Isolator begrenzt nicht, er schafft
+  laut Datenblatt 150 Mbit/s [10]. Fehlt auf einer Seite die Versorgung, liefert er auf der anderen
+  high, also den Ruhepegel der seriellen Schnittstelle.
 - **Der Bus springt mit dem Gleis.** Er darf nie direkt an PC, Analyzer oder ESP32. Stecker so wählen,
   dass sie nicht mit anderen Anschlüssen verwechselt werden können.
 - Abschluss (120 Ω) nur auf den beiden äußersten Platinen, Ruhepegel (2 × 680 Ω) nur auf der Zentrale,
@@ -189,8 +191,8 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
 | Steuerung und Leistung | Netzteil | Steckplatz für das ESP32 DevKit, DRV8876 | in Betrieb | ungenutzt, ohne ESP32 |
 | Sensoren und Bus | Schiene B | RP2040, vier Abschnitte, SP3485, 3,3-V-Regler | in Betrieb | in Betrieb |
 
-- **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur die zwei
-  Optokoppler zwischen ESP32 und RP2040 überbrücken die Grenze.
+- **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur der
+  Isolator zwischen ESP32 und RP2040 überbrückt die Grenze.
 - Alle RP2040 laufen mit derselben Firmware. Adresse 0 übernimmt zusätzlich die Abfrage des Busses.
 - **Brückenausgang und Gleiseingang haben getrennte Klemmen.** Auf der Zentrale verbinden zwei
   Drähte beide, auf den anderen Platinen bleibt der Brückenausgang frei. Nie zwei Brücken an
@@ -212,15 +214,16 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 390 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 386 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
 Vor dem Layout zu klären:
 
-- **ESP32 DevKit:** Angenommen sind 30 Pins. Pinfolge und Reihenabstand am eigenen Board prüfen.
-- **LTV-217 und SM712:** übliche Pinbelegung verwendet, nicht mit dem Datenblatt verglichen.
-- **Lötflächen** aller Gehäuse mit den Datenblättern vergleichen, vor allem DRV8876 und LTV-217.
+- **ESP32 DevKit:** 30 Pins (bestätigt). Der Reihenabstand ist mit etwa 23,8 mm gemessen, das passt nicht
+  ins 2,54-mm-Raster (22,86 oder 25,4 mm). Von Stiftmitte zu Stiftmitte nachmessen, Pinfolge prüfen.
+- **SM712:** übliche Pinbelegung verwendet, nicht mit dem Datenblatt verglichen.
+- **Lötflächen** aller Gehäuse mit den Datenblättern vergleichen, vor allem DRV8876.
 - **Quarz:** ABM8-272-T3, weil Raspberry Pi die Beschaltung genau dafür angibt [9]. Der Basic-Quarz
   C9002 (20 pF statt 10 pF) spart etwa 0,50 $ und eine Extended-Sorte, müsste aber selbst erprobt werden.
 - **Sicherung:** selbstrückstellend, 2 A. Mit dem Netzteil abstimmen.
@@ -238,7 +241,7 @@ Bestellung neu prüfen.
 | Doppelkomparator MX3502S | C19269867 | 4 | 16.900 | 0,32 $ | Extended |
 | Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Extended, evtl. ohne Gebühr |
 | 4,7 Ω 1206, RC1206FR-074R7L | C137258 | 4 | 185.500* | 0,02 $* | Extended |
-| Optokoppler LTV-217-B-G | C115450 | 2 | 602.100 | 0,08 $ | Basic |
+| Digitaler Isolator CA-IS3722HS | C428879 | 1 | 34.500* | 0,46 $* | Extended |
 | SP3485EN | C8963 | 1 | 319.000 | 0,23 $ | Basic |
 | AMS1117-3.3 | C6186 | 1 | 823.700* | 0,21 $* | Basic |
 | Quarz 12 MHz, ABM8-272-T3 | C20625731 | 1 | 3.500* | 0,62 $* | Extended |
@@ -259,10 +262,14 @@ Nicht gewählt:
 | STM32G0B1 | etwa 2.000 Stück*, 7,76 $* |
 | LM393 | 0,06 $ und Basic, aber 1,3 µs bei kleiner Übersteuerung [5]: zu unsicher bei 4 µs je Bit |
 | TLV3201 | schnell und genauer, aber 24 Stück für drei Module kosten etwa 18 $ statt 4 $ |
+| Optokoppler LTV-217-B-G | 0,08 $ und Basic, aber langsam (Schätzung: bis etwa 19200 Baud), braucht zwei Stück und vier Widerstände |
 | LMV331TP | 0,08 $, nennt die Schaltzeit aber nur typisch und nur bei stärkeren Signalen (100 mV) |
 
 **Direkter Ersatz für den MX3502S:** TLV3502AIDR von Texas Instruments (C131165, 2.100 Stück,
 2,76 $ ab 10). Anschlussbelegung, Offset und Hysterese stimmen laut Datenblatt überein [6].
+
+**Direkter Ersatz für den CA-IS3722HS:** ISO7721DR von Texas Instruments (C366164, 19.100 Stück*,
+0,66 $*). Anschlussbelegung und Ruhepegel stimmen laut Datenblatt überein [11].
 
 ## Zentrale Empfänger am ESP32 (Variante A)
 
@@ -299,3 +306,5 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [7] [JLCPCB, Prototypen-Bestückung](https://jlcpcb.com/solutions/pcb-prototype-assembly)
 - [8] [JLCPCB, Aufpreise](https://jlcpcb.com/help/article/In-what-cases-will-there-be-charged-extra)
 - [9] Raspberry Pi, „Hardware design with RP2040“ (RP-008279)
+- [10] [Datenblatt CA-IS372x, Version 1.08](https://www.chipanalog.com/Public/Uploads/uploadfile/files/20250215/CAIS372xdatasheetVersion1.08.pdf) (chinesisch)
+- [11] [Datenblatt ISO7721](https://www.ti.com/lit/gpn/iso7721)
