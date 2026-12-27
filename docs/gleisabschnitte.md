@@ -85,7 +85,7 @@ das mit einem teuren Verstärker auszugleichen, liegt die Masse des ganzen Modul
 vor den Messwiderständen. Für das Modul ist die Messspannung dann klein und ruhig.
 
 ```
-Schiene A ──┬── Diode ── Elko ── AMS1117 ── 3,3 V (Modul)
+Schiene A ──┬── Diode ── Elko ── TPS54202 ── 3,3 V (Modul)
             └── 47 kΩ ──┬── GPIO: DCC-Signal mitlesen
                         └── 15 kΩ und Klemmdiode ── Modulmasse
 
@@ -100,10 +100,8 @@ Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
 ```
 
 - Das Modul versorgt sich aus dem Gleis. Bei ausgeschaltetem Gleis meldet es nichts.
-- Der AMS1117 wird warm: Bei 12 V und 50 mA setzt er 0,4 W um, die Komparatoren können bis zu
-  0,35 W hinzufügen. Genug Kupferfläche vorsehen oder gleich einen Schaltregler wählen.
-- Der AMS1117 verträgt höchstens 15 V am Eingang. Bei höherer Gleisspannung einen
-  Schaltregler vorsehen (z. B. TPS5430).
+- Ein Schaltregler TPS54202 erzeugt die 3,3 V, derselbe Typ wie für den ESP32 (siehe Versorgung mit
+  3,3 V). Er verträgt 4,5 bis 28 V am Eingang [13].
 - **USB und Debugger nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
   Masse des PCs.
 - Der ESP32 liegt auf der Masse des Netzteils und muss deshalb galvanisch getrennt sein (siehe Bus).
@@ -204,8 +202,27 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
   Ob ein Auftrag verschiedene Bestückungen erlaubt, vor der Bestellung klären.
 - **Größe:** JLCPCB nennt für einzelne Platinen bis 102 × 102 mm einen Sonderpreis [8]. Der Platz ist
   noch nicht mit einem Layout geprüft, dürfte aber reichen. Die Klemmen gehören an die Ränder.
-- **5 V für den ESP32:** vorerst über USB am DevKit oder über die Klemme J5. Ob beides zugleich
-  zulässig ist, ist nicht geprüft.
+
+### Versorgung mit 3,3 V
+
+Zwei gleiche Schaltregler TPS54202, einer je Massebereich. Ein gemeinsamer Regler würde die Trennung
+aufheben.
+
+| | U3 | U6 |
+|---|---|---|
+| Eingang | 12 V vom Netzteil | Gleis über Diode D3, zum Programmieren auch USB |
+| Versorgt | ESP32 DevKit am Pin 3V3 | RP2040, Komparatoren, Bus |
+| Masse | Netzteil | Schiene B |
+
+- Beschaltung nach Datenblatt [13]: 10 µH, 2 × 22 µF, 100 kΩ und 22 kΩ, 56 pF. Gerechnet ergibt das 3,31 V.
+- **Steckbrücke J15 ziehen, bevor USB am DevKit angesteckt wird.** Sonst arbeiten dessen eigener Regler
+  und U3 auf dieselbe Leitung.
+- Zu prüfen auf dem Steckbrett: ob das DevKit mit 3,3 V am Pin 3V3 und freiem VIN sauber läuft, auch mit WLAN.
+- **Filter für die Messkanäle:** Bei kleiner Last arbeitet der Regler mit unregelmäßigen Pulsen [13].
+  Ruhelage, Schwellen und ADC hängen deshalb an einer eigenen Leitung `+3V3_A` hinter 10 Ω und 22 µF
+  (Grenzfrequenz etwa 720 Hz). Ob das genügt, ist am ersten Messkanal nachzumessen.
+- Im Layout die Regler und Spulen von den Messkanälen fernhalten.
+- Der XL1509-3.3 schied aus: Er braucht 1,5 V Abstand zwischen Ein- und Ausgang [14], das reicht über USB nicht.
 
 ## Schaltplan
 
@@ -214,7 +231,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 395 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 434 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -259,19 +276,23 @@ Bestellung neu prüfen.
 | RP2040 | C2040 | 1 | 94.600 | 1,08 $ | Extended |
 | Flash W25Q16JVSSIQ | C131025 | 1 | 31.100 | 1,29 $ | Extended |
 | Doppelkomparator MX3502S | C19269867 | 4 | 16.900 | 0,32 $ | Extended |
-| Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Extended, evtl. ohne Gebühr |
+| Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Preferred* |
 | 4,7 Ω 1206, RC1206FR-074R7L | C137258 | 4 | 185.500* | 0,02 $* | Extended |
 | Digitaler Isolator CA-IS3722HS | C428879 | 1 | 34.500* | 0,46 $* | Extended |
 | SP3485EN | C8963 | 1 | 319.000 | 0,23 $ | Basic |
-| AMS1117-3.3 | C6186 | 1 | 823.700* | 0,21 $* | Basic |
+| Schaltregler TPS54202DDCR | C191884 | 2 | 67.700* | 0,18 $* | Extended |
+| Spule 10 µH, FXL0630-100-M | C167223 | 2 | 296.300* | 0,09 $* | Extended |
 | Quarz 12 MHz, ABM8-272-T3 | C20625731 | 1 | 3.500* | 0,62 $* | Extended |
 
 Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Alle übrigen Teile stehen mit
 LCSC-Nummer im Schaltplan.
 
-**Kosten:** grob 7 bis 8 $ Bauteile je Platine mit Leistungsteil. Je Bestellung kommen etwa 15 bis 18 $ für
-Extended-Sorten und etwa 10 $ Einrichtung dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst
-löten.
+**Kosten,** nach der Stückliste im Schaltplan mit Preisen aus dem Fremdverzeichnis*: etwa 9 $ Bauteile je
+Platine ohne Klemmen. Je Bestellung kommen etwa **45 $ für 15 Extended-Sorten** und etwa 10 $ Einrichtung
+dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst löten.
+
+Vor der Bestellung die Extended-Sorten verringern. Kandidaten, für die es wahrscheinlich Basic-Teile oder
+Kombinationen daraus gibt: 910 Ω, 5,36 kΩ, 15 pF, LED.
 
 Nicht gewählt:
 
@@ -329,3 +350,5 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [10] [Datenblatt CA-IS372x, Version 1.08](https://www.chipanalog.com/Public/Uploads/uploadfile/files/20250215/CAIS372xdatasheetVersion1.08.pdf) (chinesisch)
 - [11] [Datenblatt ISO7721](https://www.ti.com/lit/gpn/iso7721)
 - [12] [Datenblatt AO3401A](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf)
+- [13] [Datenblatt TPS54202](https://www.ti.com/lit/gpn/tps54202)
+- [14] [Datenblatt XL1509](https://www.xlsemi.com/datasheet/XL1509-EN.pdf)

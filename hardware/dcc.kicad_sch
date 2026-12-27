@@ -22,7 +22,7 @@
 		(property "Sheetname" "Messkanäle" (at 220.98 133.92 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
 		(property "Sheetfile" "messkanaele.kicad_sch" (at 220.98 186.02 0) (effects (font (size 1.27 1.27)) (justify left top)))
 		(instances (project "dcc" (path "/0e0fb4d1-920b-5947-8714-8e66b857e6b1" (page "5")))))
-	(text "12-V-Eingang, DRV8876, Steckplatz ESP32\nMasse: Netzteil. Auf Platine 2 und 3 ungenutzt." (exclude_from_sim no) (at 35.56 60.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "1eb85346-d562-5128-a4ba-7af25ee82aee"))
+	(text "12-V-Eingang, DRV8876, 3,3 V und Steckplatz ESP32\nMasse: Netzteil. Auf Platine 2 und 3 ungenutzt." (exclude_from_sim no) (at 35.56 60.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "1eb85346-d562-5128-a4ba-7af25ee82aee"))
 	(text "RP2040, Flash, Quarz, Adresse\nMasse: Schiene B" (exclude_from_sim no) (at 226.06 60.96 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "b3661793-cde8-5c98-87b6-3c7b774bd53c"))
 	(text "3,3 V aus dem Gleis, Isolator, RS-485\nEinzige Stelle zwischen beiden Massen: U2 (getrennt)" (exclude_from_sim no) (at 35.56 149.86 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "3de1c0d3-3fe0-55a2-a1ae-54e15d4b2f84"))
 	(text "4 × 4,7 Ω, Dioden, Fensterkomparator MX3502S\nMasse: Schiene B" (exclude_from_sim no) (at 226.06 149.86 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "cfc8c645-c420-59ad-8856-163323ab54bc"))
