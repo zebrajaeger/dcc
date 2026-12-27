@@ -328,7 +328,7 @@ und alle Leitungen verlegt, Prüfung in KiCad (DRC) ohne Befund.** Nicht aufgeba
 wird erst nach dem Versuch auf dem Steckbrett.
 
 - Links Netzteil-Masse (ESP32, DRV8876, U3), rechts Schiene B (RP2040, Messkanäle, Bus, U6). Dazwischen
-  3 mm ohne Kupfer auf allen Lagen, nur U2 überbrückt sie. `dcc.kicad_dru` verlangt 2,5 mm Abstand zwischen
+  3 mm ohne Kupfer auf allen Lagen, nur U2 und die Lötbrücken JP15 und JP16 überbrücken sie. `dcc.kicad_dru` verlangt 2,5 mm Abstand zwischen
   beiden Seiten, die Prüfung in KiCad (DRC) meldet Verstöße.
 - Lagen: oben Bauteile, darunter Masse, dann Versorgung (12 V links, 3,3 V rechts), unten Leitungen und Masse.
 - Der Leistungsteil (Sicherung, Verpolschutz, DRV8876) sitzt unten direkt an den Klemmen J1 und J2. So bleiben
@@ -342,7 +342,7 @@ wird erst nach dem Versuch auf dem Steckbrett.
 - **Sechs Löcher für M3.** Um jedes ist auf allen Lagen ein Kreis von 7 mm Durchmesser ohne Kupfer, damit
   ein Metallgehäuse die beiden Massen nicht verbindet.
 - **Der linke Teil ist abtrennbar**, wenn ESP32 und Leistungsteil nicht gebraucht werden. Der rechte Teil ist
-  dann 57 × 100 mm groß und hat vier eigene Löcher. Außer U2 verbindet nichts die beiden Hälften (am Layout
+  dann 57 × 100 mm groß und hat vier eigene Löcher. Außer U2 und den Lötbrücken verbindet nichts die beiden Hälften (am Layout
   geprüft).
   - Im Trennstreifen liegen vier gefräste Schlitze (2 mm breit), dazwischen und an den Enden fünf Stege von 5 bis
     6,6 mm Breite. Einer liegt unter U2, damit der Chip nicht über einer Lücke sitzt.
@@ -363,12 +363,32 @@ wird erst nach dem Versuch auf dem Steckbrett.
     sitzt in einer Lötfläche, ausgenommen die Kühlflächen unter U1 und U5.
   - U3 ist gegenüber der ersten Platzierung gedreht, damit der Weg zur Spule L1 kurz und gerade ist.
 
+### Verbindung zum Gleis (JP15, JP16)
+
+Der Brückenausgang (J2) und der Gleiseingang (J8) sind im Auslieferungszustand getrennt. Zwei Lötbrücken auf dem
+Steg zwischen den Hälften verbinden sie: **JP15 für A, JP16 für B**. Drähte von J2 nach J8 sind dann nicht nötig.
+
+| Verwendung | JP15 und JP16 |
+|---|---|
+| Zentrale mit DRV8876 | **beide** schließen |
+| Externer Treiber (J22) | offen, sein Ausgang geht an J8 |
+| Weiteres Modul, linker Teil unbenutzt oder abgesägt | offen, das Gleissignal kommt an J8 an |
+
+- Erst schließen, wenn der Leistungsteil allein geprüft ist.
+- Nie nur eine von beiden schließen.
+- Der Sägeschnitt geht genau zwischen den Lötflächen hindurch. Vorher das Lötzinn entfernen.
+- Die Leitungen sind mindestens 1 mm breit (Schiene A auf der Unterseite 1,5 mm). Erwärmung nicht gemessen.
+- **USB und SWD am RP2040:** Bei geschlossenen Lötbrücken reicht es nicht, J8 abzuklemmen. Vorher das Netzteil von
+  J1 trennen.
+- Zwischen den beiden Lötflächen einer Brücke sind es nur 0,3 mm statt 2,5 mm. Zur Netzteil-Masse bleiben die
+  2,5 mm eingehalten (im Layout nachgemessen).
+
 ### Aufdruck
 
 Anschlüsse, Taster und Lötbrücken sind mit Funktion und Pinbelegung beschriftet. Die Pinnamen wurden aus der
 Netzliste erzeugt.
 
-- **A, B** an J2, J8 und J11 bis J14: Schiene A und B. J2 ist der Ausgang der Brücke, er wird mit J8 verbunden.
+- **A, B** an J2, J8 und J11 bis J14: Schiene A und B. J2 ist der Ausgang der Brücke, er wird über JP15 und JP16 mit J8 verbunden.
   An J11 bis J14 führt B über den Messwiderstand des Abschnitts.
 - **A, B** an J6 und J7: Busleitungen. Der Bezug läuft über Schiene B, eine Masseklemme gibt es nicht.
 - **GND** auf der rechten Hälfte ist Schiene B, nicht die Masse des Netzteils. Beide nie verbinden.
@@ -393,7 +413,7 @@ An J22 lässt sich statt des DRV8876 ein anderer Motortreiber betreiben. Die Lei
 - **A und B sind Eingangssignale für den Treiber,** nicht der Gleisausgang. Sie passen zu Treibern mit zwei
   Eingängen (IN1/IN2). Ein Treiber mit PH/EN braucht nur A (an PH) und EN.
 - Der externe Treiber bekommt seine Motorspannung direkt vom Netzteil, nicht über J22. Die Massen müssen verbunden sein.
-- Seine Ausgänge gehen direkt ans Gleis und an J8. **J2 bleibt dann frei:** Zwei Brücken nie parallel schalten,
+- Seine Ausgänge gehen direkt ans Gleis und an J8. **J2 bleibt dann frei, JP15 und JP16 bleiben offen:** Zwei Brücken nie parallel schalten,
   das wäre ein Kurzschluss zwischen den Treibern. Der DRV8876 läuft ohne Last mit, weil er dieselben Signale bekommt.
 - Strombegrenzung und Fehlermeldung des DRV8876 wirken dann nicht. Der externe Treiber braucht einen eigenen
   Kurzschlussschutz.
@@ -417,7 +437,8 @@ An J22 lässt sich statt des DRV8876 ein anderer Motortreiber betreiben. Die Lei
   JLCPCB laut Teilefilter nicht an, Micro-USB (C10418) war teurer und gilt dort als schwer zu bestücken. Der
   Footprint folgt dem Datenblatt, probeweise bestückt ist er nicht. Kein eigener ESD-Schutz.
 - **J9, J10, J20 und J21 liegen auf Schiene B.** Ist der PC gleichzeitig mit dem ESP32 oder einem geerdeten Netzteil
-  verbunden, schließt er die Brücke kurz. USB und SWD nur bei abgeklemmtem Gleis.
+  verbunden, schließt er die Brücke kurz. USB und SWD nur bei abgeklemmtem Gleis, bei geschlossenem
+  JP15 und JP16 nur mit vom Netzteil getrenntem J1.
 - **Messen im Betrieb an J20** nur mit galvanisch getrenntem USB (USB-Isolator) vor dem Analyzer. J19 und J20
   nie mit demselben Analyzer gleichzeitig verbinden.
 - Nicht an den Analyzer-Leisten, weil dessen Pull-ups stören: `GLEIS_EIN` (das Gleis könnte bei stehendem ESP32

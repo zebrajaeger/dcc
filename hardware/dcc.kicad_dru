@@ -3,3 +3,7 @@
 (rule "Trennung Netzteil und Schiene B"
 	(constraint clearance (min 2.5mm))
 	(condition "A.hasNetclass('Netzteil*') && !B.hasNetclass('Netzteil*') && B.NetName != ''"))
+# JP15 und JP16 verbinden den Brückenausgang gezielt mit dem Gleiseingang.
+(rule "Lötbrücken JP15 und JP16"
+	(constraint clearance (min 0.25mm))
+	(condition "A.NetName == '*BRUECKE_?' && B.NetName == 'SCHIENE_?'"))
