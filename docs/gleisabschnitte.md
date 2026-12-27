@@ -174,7 +174,25 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
 - **Der Bus springt mit dem Gleis.** Er darf nie direkt an PC, Analyzer oder ESP32. Stecker so wählen,
   dass sie nicht mit anderen Anschlüssen verwechselt werden können.
 - Abschluss (120 Ω) nur auf den beiden äußersten Platinen, Ruhepegel (2 × 680 Ω) nur auf der Zentrale,
-  beides über Lötbrücken. Adresse ebenfalls über Lötbrücken (0 bis 7).
+  beides über Lötbrücken. Adresse ebenfalls über Lötbrücken.
+- **Adresse mit 8 Bit** (0 bis 255), Summe der geschlossenen Brücken, alle offen ist die Zentrale. Die acht
+  Bits liegen auf GPIO10 bis 17 nebeneinander. Vorschlag: 255 für Nachrichten an alle freihalten.
+- Der Adressraum gilt für die ganze Anlage, nicht für einen einzelnen Bus. Jede Adresse kommt nur einmal
+  vor, auch wenn es später mehrere Busse gibt.
+- **Je Bus höchstens 32 Teilnehmer** [15]. Eine Abfragerunde dauert dann bei 115200 Baud gerechnet etwa 0,1 s.
+  Mehrere Busse brauchen je einen eigenen Bustreiber und Abfrager. Wie sie an den ESP32 kommen, ist offen,
+  die Platine hat bisher einen Anschluss dafür.
+- **Versorgung:** Bei einem einzigen Bus begrenzt zuerst der Strom aus dem Gleis (gerechnet):
+
+  | Platinen | Strom aus dem Gleis | Laden der Elkos beim Einschalten, bei 1 A |
+  |---|---|---|
+  | 8 | 0,2 bis 0,35 A | etwa 40 ms |
+  | 16 | 0,4 bis 0,7 A | etwa 80 ms |
+  | 32 | 0,8 bis 1,4 A | etwa 160 ms |
+
+  Der DRV8876 ist auf 1 A begrenzt, und die Loks brauchen davon den größten Teil. Bis etwa 8 Platinen
+  bleibt es bei der jetzigen Schaltung. Darüber brauchen die Module eine eigene, potentialfreie
+  Versorgung mit Minus an Schiene B.
 - Antwort: je Abschnitt besetzt ja/nein, Lokadresse, Zähler. Bleibt sie aus, gilt der Zustand der
   Abschnitte als unbekannt, nicht als frei.
 - CAN wäre möglich, der RP2040 hat aber keinen CAN-Controller. ESP-NOW wurde verworfen: Es
@@ -231,7 +249,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 434 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 444 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -349,3 +367,4 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [12] [Datenblatt AO3401A](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf)
 - [13] [Datenblatt TPS54202](https://www.ti.com/lit/gpn/tps54202)
 - [14] [Datenblatt XL1509](https://www.xlsemi.com/datasheet/XL1509-EN.pdf)
+- [15] [Datenblatt SP3485](https://www.maxlinear.com/ds/sp3485.pdf)
