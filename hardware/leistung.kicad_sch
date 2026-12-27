@@ -3308,7 +3308,7 @@
 	(no_connect (at 335.28 88.9) (uuid "31688a34-9324-5d41-9351-3ebbd55a8ea4"))
 	(no_connect (at 335.28 91.44) (uuid "82aa4054-9842-5a60-bc5e-3e236124592e"))
 	(no_connect (at 335.28 93.98) (uuid "3d4cd019-cc75-5d0d-a785-fcc24300d422"))
-	(text "Belegung für DevKit mit 30 Pins.\nReihenabstand 25,4 mm (gemessen etwa 25 mm). Pinfolge vor dem Layout am Board vergleichen.\nDie 3,3 V gehen direkt an den 3V3-Pin, VIN bleibt frei.\nACHTUNG: Steckbrücke J15 ziehen, bevor USB am DevKit angesteckt wird." (exclude_from_sim no) (at 213.36 134.62 0) (effects (font (size 2 2)) (justify left top)) (uuid "ea562b22-27ac-55d8-b82b-37ca350aa6a4"))
+	(text "Belegung für DevKit mit 30 Pins.\nReihenabstand 25,4 mm (gemessen etwa 25 mm). Pinfolge am Board verglichen, TX2 = D17, RX2 = D16.\nDie 3,3 V gehen direkt an den 3V3-Pin, VIN bleibt frei.\nACHTUNG: Steckbrücke J15 ziehen, bevor USB am DevKit angesteckt wird." (exclude_from_sim no) (at 213.36 134.62 0) (effects (font (size 2 2)) (justify left top)) (uuid "ea562b22-27ac-55d8-b82b-37ca350aa6a4"))
 	(rectangle (start 208.28 175.26) (end 406.4 248.92) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "3217288d-962c-59ea-b491-78407e405200"))
 	(text "3,3 V für den ESP32 aus 12 V" (exclude_from_sim no) (at 210.28 177.26 0) (effects (font (size 2 2)) (justify left top)) (uuid "e1bbb288-7098-56ab-aae6-2d037c3e18ef"))
 	(symbol (lib_id "dcc:TPS54202") (at 246.38 205.74 0) (unit 1)

@@ -283,7 +283,8 @@ Drei Möglichkeiten liegen auf der Platine parallel, **nur eine wird bestückt o
 Vor dem Layout zu klären:
 
 - **ESP32 DevKit:** 30 Pins, Reihenabstand etwa 25 mm gemessen, im Raster also 25,4 mm. Vor der Bestellung
-  das Board auf einen 1:1-Ausdruck stecken. Die Pinfolge ist noch mit dem Board zu vergleichen.
+  das Board auf einen 1:1-Ausdruck stecken. Die Pinfolge ist mit dem Board verglichen
+  und stimmt (TX2 und RX2 sind dort mit D17 und D16 beschriftet).
 - **SM712:** übliche Pinbelegung verwendet, nicht mit dem Datenblatt verglichen.
 - **Lötflächen** aller Gehäuse mit den Datenblättern vergleichen, vor allem DRV8876.
 - **Quarz:** ABM8-272-T3, weil Raspberry Pi die Beschaltung genau dafür angibt [9]. Der Basic-Quarz
