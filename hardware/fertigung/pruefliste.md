@@ -6,7 +6,7 @@ Erzeugt am 27.12.2026 aus `hardware/dcc.kicad_pcb`. Nach jeder Änderung an der 
 | Datei | Zweck |
 |---|---|
 | `gerber.zip` | Leiterplatte: Kupfer, Lötstopp, Aufdruck, Paste, Umriss mit Schlitzen, Bohrungen |
-| `bom.csv` | Stückliste, 47 Sorten, 126 Teile |
+| `bom.csv` | Stückliste, 46 Sorten, 126 Teile |
 | `cpl.csv` | Position und Drehung der 126 Teile |
 
 ## Einstellungen
@@ -20,18 +20,20 @@ Erzeugt am 27.12.2026 aus `hardware/dcc.kicad_pcb`. Nach jeder Änderung an der 
 
 ## Drehung in der Vorschau prüfen
 
-Die Drehungen sind mit einer öffentlichen Korrekturtabelle umgerechnet und **nicht gegen die Bauteile von JLCPCB
-geprüft**. Pin 1 muss am Dreieck des Aufdrucks liegen, der Kathodenstrich am Strich des Aufdrucks.
+Die Drehungen wurden am 27.12.2026 anhand der Vorschau von JLCPCB geprüft. In der ersten Fassung waren U3, U5, U6,
+U11 bis U14, C1 und C5 falsch gedreht, und J21 saß etwa 1,3 mm zu weit oben. Die korrigierte
+Fassung ist in der Vorschau vom selben Tag für alle gepolten Teile bestätigt. Pin 1 (violetter Punkt) muss am Dreieck des Aufdrucks liegen.
 
-| Teile | Prüfen |
+| Teile | Soll in der Vorschau |
 |---|---|
-| Q1, D5, D7, U3, U6 | **unsicher**, die Tabellen widersprechen sich: einzelner Pin von Q1, D5, D7 auf dem einzelnen Pad, Pin 1 von U3 und U6 |
-| U5 | **unsicher**, Pin 1 |
-| J17, J21 | keine Korrektur bekannt: Öffnung zum oberen Platinenrand, Pins auf den Pads |
-| D2, D3, D4, D8, D11 bis D14, D21 bis D24, D6 | keine Korrektur bekannt: Kathode |
-| Y1, SW1, SW2 | keine Korrektur bekannt: Lage auf den Pads |
-| U1, U2, U4, U7, U11 bis U14 | Pin 1 |
-| C1, C5 | Pluspol am „+“ |
+| U3, U6 | Punkt unten rechts, Pins links und rechts auf den Pads |
+| U11 bis U14 | Punkt unten rechts, Pins links und rechts auf den Pads |
+| U5 | Punkt oben links |
+| C1, C5 | Plus links, am „+“ des Aufdrucks |
+| J21 | Kontakte auf den Pads, Öffnung über den oberen Rand |
+| Q1, D5, D7, U1, U2, U4, U7, J17, Y1, Dioden, D6 | saßen schon richtig, unverändert |
+
+Bei der Drehung zählt das Teil in der Bibliothek von JLCPCB. Wird ein Teil durch ein anderes ersetzt, neu prüfen.
 
 ## Nicht von JLCPCB bestückt
 
