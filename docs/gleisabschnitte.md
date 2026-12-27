@@ -273,7 +273,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 471 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 473 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -302,6 +302,9 @@ Vor dem Layout zu klären:
 - **ESP32 DevKit:** 30 Pins, Reihenabstand etwa 25 mm gemessen, im Raster also 25,4 mm. Vor der Bestellung
   das Board auf einen 1:1-Ausdruck stecken. Die Pinfolge ist mit dem Board verglichen
   und stimmt (TX2 und RX2 sind dort mit D17 und D16 beschriftet).
+- **C53:** 10 µF zwischen EN und Masse des ESP32. Manche Boards starten sonst beim Programmieren nicht
+  von selbst in den Bootloader, und man muss die BOOT-Taste drücken. Der ESP32 startet dadurch beim
+  Einschalten etwas später (geschätzt 0,1 s). Mit dem eigenen Board noch nicht erprobt.
 - **Pinbelegungen und Lötflächen** sind mit den Datenblättern der gewählten Teilenummern verglichen
   (27.12.2026), auch SM712 und BAT54S. Keine Verdrahtungsfehler gefunden. Ausnahmen und Hinweise:
   - Sicherung F1: Der Hersteller empfiehlt größere Flächen als die Standardform (außen 7,0 mm, 3,45 mm
