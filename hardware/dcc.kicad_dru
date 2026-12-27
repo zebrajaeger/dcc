@@ -1,5 +1,5 @@
 (version 1)
-# Die beiden Massebereiche dürfen sich nur am Isolator U2 nahekommen.
+# Die beiden Massebereiche dürfen sich nur am Isolator U2 sowie an JP16 und JP17 nahekommen.
 (rule "Trennung Netzteil und Schiene B"
 	(constraint clearance (min 2.5mm))
 	(condition "A.hasNetclass('Netzteil*') && !B.hasNetclass('Netzteil*') && B.NetName != ''"))

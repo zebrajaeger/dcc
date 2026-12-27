@@ -38,8 +38,8 @@ Bei der Drehung zählt das Teil in der Bibliothek von JLCPCB. Wird ein Teil durc
 
 ## Nicht von JLCPCB bestückt
 
-- **Lötbrücken:** auf der Zentrale JP16 und JP17 schließen, sonst offen lassen. JP15 nur, wenn J15 nicht bestückt wird
-  (siehe `docs/gleisabschnitte.md`).
+- **Lötbrücken:** Alle kommen offen. Welche auf der Zentrale und den Modulen zu schließen sind, steht in
+  `docs/gleisabschnitte.md` unter „Alle Lötbrücken“. JP16 und JP17 erst schließen, wenn der Leistungsteil geprüft ist.
 - **Selbst löten:** Klemmen J1, J2, J6, J7, J8, J11 bis J14, J16 (10 Stück, C474881), Buchsenleisten J3 und J4
   (je 1 × 15), Stiftleisten J9 (1 × 3), J10 (1 × 4), J15 (1 × 2 mit Steckbrücke), J19 und J20 (je 2 × 5), J22 (1 × 6).
 - **Bleibt frei:** D1, U8, U9, J18, SW3.

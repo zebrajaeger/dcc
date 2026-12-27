@@ -92,6 +92,8 @@ Aufdruck unter der Lok: `U7370027-1` und `9 48 c5`.
 - `tools/check_dcc.py`: automatische Signalprüfung mit dem Analyzer
 - `tools/check_wlan.py`: Signalprüfung unter WLAN- und Flash-Last
 - `tools/check_netz.py`: vergleicht den Schaltplan mit der Sollliste der Verbindungen
+- `tools/platine.py`: prüft die Platine und erzeugt die Fertigungsdateien (Python von KiCad nötig)
+- `docs/stand.md`: Projektstand, nächste Schritte und Gründe für Entscheidungen
 - `hardware/`: Schaltplan und Layout der geplanten Platine (KiCad 10), noch nicht aufgebaut
 
 ## Am Gerät festgestellt

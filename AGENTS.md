@@ -2,7 +2,8 @@
 
 DCC-Zentrale für eine Spur-N-Lok: ESP32, Arduino, PlatformIO. Pinbelegung, Konsolenbefehle
 und Aufbau stehen in der [README.md](README.md), offene Entscheidungen in
-[docs/offene-fragen.md](docs/offene-fragen.md).
+[docs/offene-fragen.md](docs/offene-fragen.md). **Zuerst [docs/stand.md](docs/stand.md) lesen:** Dort steht, was
+fertig ist, was nur geplant ist und was als Nächstes kommt.
 
 ## Sicherheit
 
@@ -14,6 +15,8 @@ Am ESP32 hängen ein L298N, ein Gleis und eine echte Lok.
 - Die Umgebung `pintest` steuert auch die Pins des L298N an. Ebenfalls nur bei
   ausgeschaltetem Netzteil.
 - Ein Upload startet den ESP32 neu und schaltet das Gleis ab. Vorher muss die Lok stehen.
+- Die geplante Platine hat zwei getrennte Massen. **Vor USB am ESP32** J15 ziehen (JP15 offen). **Vor USB oder SWD
+  am RP2040** das Gleis abklemmen und bei geschlossenen JP16 und JP17 auch J1 vom Netzteil trennen.
 - ENA (GPIO23) muss in `setup()` als Erstes auf low gesetzt werden.
 
 ## Werkzeuge
@@ -48,11 +51,13 @@ Am ESP32 hängen ein L298N, ein Gleis und eine echte Lok.
   dort pflegen, `.claude/skills/` enthält lediglich einen Verweis.
 - Der Analyzer hat Pull-ups: Dauerhaft high kann auch eine offene Leitung bedeuten.
 - Er misst nur die Kopien an GPIO16, 17 und 5, nicht die Leitungen zum L298N.
-- Nach Änderungen am Schaltplan ERC und `tools/check_netz.py` laufen lassen (Aufruf im Skript).
-  `kicad-cli` liegt unter `%LOCALAPPDATA%\Programs\KiCad\10.0\bin`. `hardware/verbindungen.txt` mitpflegen.
+- Für alles an `hardware/` gilt der Skill `.agents/skills/platine/SKILL.md`. Nach jeder Änderung
+  `tools/platine.py pruefen` mit dem Python von KiCad laufen lassen (Aufruf im Skill) und
+  `hardware/verbindungen.txt` mitpflegen.
 
 ## Repo
 
+- Committen und pushen nur, wenn der Nutzer es sagt.
 - `config.h` enthält WLAN-Zugangsdaten: nie committen, nie ausgeben. Vorlage ist
   `config.example.h` mit leeren Werten.
 - Das Repo ist öffentlich: keine Datenblätter oder Bilder Dritter committen, nur Links in

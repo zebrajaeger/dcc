@@ -50,8 +50,9 @@ prüfen.
   - Pololu: 2,49 kΩ und 10 kΩ nach SLEEP sind vorhanden [3]. Mit 30 kΩ von VREF nach GND
     ergeben sich 0,99 A, ohne diesen Widerstand 1,3 A (SLEEP an 3,3 V).
 - **EN schaltet das Gleis nicht ab.** Low verbindet beide Schienen mit Masse [2]. `aus` und die
-  Abschaltung laufen über nSLEEP. Der Chip hat dort einen Pull-down (100 kΩ), der externe
-  hält den Pin auch bei angeschlossenem Analyzer low.
+  Abschaltung laufen über nSLEEP. Der Chip hat dort einen Pull-down (100 kΩ), dazu kommt
+  R6 mit 4,7 kΩ. **An nSLEEP nie den Analyzer anschließen:** Sein Pull-up (10 kΩ) ergäbe rechnerisch etwa 1 V,
+  das ist kein sicheres Low, und das Gleis könnte angehen.
 - **Kurzschluss:** Der Chip begrenzt bei etwa 1 A und zieht dabei nFAULT auf low. Hält das länger
   als etwa 10 ms an, schaltet die Firmware nSLEEP ab. Beim Einschalten sind etwa 100 ms nötig,
   weil Decoder und Module erst ihre Kondensatoren laden. Beides sind Startwerte.
@@ -103,8 +104,8 @@ Schiene B = Modulmasse ──┬── R 5 Ω ────┬── Abschnitt n
   ausgeschaltetem Gleis nichts.
 - Ein Schaltregler TPS54202 erzeugt die 3,3 V, derselbe Typ wie für den ESP32 (siehe Versorgung mit
   3,3 V). Er verträgt 4,5 bis 28 V am Eingang [13].
-- **USB und Debugger nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
-  Masse des PCs.
+- **USB und Debugger am RP2040 nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
+  Masse des PCs. Sind JP16 und JP17 geschlossen, zusätzlich J1 vom Netzteil trennen.
 - Der ESP32 liegt auf der Masse des Netzteils und muss deshalb galvanisch getrennt sein (siehe Bus).
 
 ### Messwiderstand
@@ -221,10 +222,10 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
 | Sensoren und Bus | Schiene B | RP2040, vier Abschnitte, SP3485, 3,3-V-Regler | in Betrieb | in Betrieb |
 
 - **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur der
-  Isolator zwischen ESP32 und RP2040 überbrückt die Grenze.
+  Isolator zwischen ESP32 und RP2040 und die Lötbrücken JP16 und JP17 überbrücken die Grenze.
 - Alle RP2040 laufen mit derselben Firmware. Adresse 0 übernimmt zusätzlich die Abfrage des Busses.
-- **Brückenausgang und Gleiseingang haben getrennte Klemmen.** Auf der Zentrale verbinden zwei
-  Drähte beide, auf den anderen Platinen bleibt der Brückenausgang frei. Nie zwei Brücken an
+- **Brückenausgang und Gleiseingang haben getrennte Klemmen.** Auf der Zentrale verbinden
+  die Lötbrücken JP16 und JP17 beide, auf den anderen Platinen bleiben sie offen. Nie zwei Brücken an
   dasselbe Gleis anschließen. Eine stärkere Brücke lässt sich so später extern anschließen.
 - Ohne ESP32 halten die Pull-downs den DRV8876 abgeschaltet, 12 V werden dort nicht angeschlossen.
 - **Bestückung:** Vorgesehen ist, alle Platinen gleich zu bestücken und nur den ESP32 wegzulassen.
@@ -282,7 +283,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 530 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 550 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -306,7 +307,7 @@ Drei Möglichkeiten liegen auf der Platine parallel, **nur eine wird bestückt o
 
 ### Offene Punkte
 
-Vor dem Layout zu klären:
+Vor der Bestellung zu klären oder zu beachten:
 
 - **ESP32 DevKit:** 30 Pins, Reihenabstand etwa 25 mm gemessen, im Raster also 25,4 mm. Vor der Bestellung
   das Board auf einen 1:1-Ausdruck stecken. Die Pinfolge ist mit dem Board verglichen
@@ -348,7 +349,7 @@ wird erst nach dem Versuch auf dem Steckbrett.
 - **Sechs Löcher für M3.** Um jedes ist auf allen Lagen ein Kreis von 7 mm Durchmesser ohne Kupfer, damit
   ein Metallgehäuse die beiden Massen nicht verbindet.
 - **Der linke Teil ist abtrennbar**, wenn ESP32 und Leistungsteil nicht gebraucht werden. Der rechte Teil ist
-  dann 57 × 100 mm groß und hat vier eigene Löcher. Außer U2 und den Lötbrücken verbindet nichts die beiden Hälften (am Layout
+  dann 57 × 100 mm groß und hat vier eigene Löcher. Außer U2 und den Lötbrücken JP16 und JP17 verbindet nichts die beiden Hälften (am Layout
   geprüft).
   - Im Trennstreifen liegen vier gefräste Schlitze (2 mm breit), dazwischen und an den Enden fünf Stege von 5 bis
     6,6 mm Breite. Einer liegt unter U2, damit der Chip nicht über einer Lücke sitzt.
@@ -360,8 +361,8 @@ wird erst nach dem Versuch auf dem Steckbrett.
 - `hardware/dcc.pretty` enthält den DIP-Schalter mit freigegebenem Platz für die Lötbrücken und die
   USB-C-Buchse, beide abgeleitet aus der KiCad-Bibliothek (CC-BY-SA 4.0).
 - **Leitungen:** Schaltregler, Quarz, USB am RP2040, Gleisstrom und Eingang sind gezielt verlegt, der Rest mit
-  Freerouting 2.6.0. Alle Leitungen liegen außen, die inneren Lagen sind durchgehende Flächen (nur von
-  Durchkontaktierungen unterbrochen).
+  Freerouting 2.6.0. Die Leitungen liegen außen, die inneren Lagen sind durchgehende Flächen (nur von
+  Durchkontaktierungen unterbrochen). Einzige Ausnahme: ein etwa 4 mm langes Stück zu JP15 in der Versorgungslage.
   - Breite im Strompfad: Gleis A 2,2 mm, Abschnitte 1,5 mm, 12-V-Eingang 1,5 bis 2 mm, Brückenausgang etwa 1 mm. Direkt
     an den Pins des DRV8876 sind es auf wenigen Millimetern 0,4 mm, mehr lässt der Pinabstand nicht zu. Die
     Erwärmung ist nicht berechnet und beim Aufbau zu messen.
@@ -388,6 +389,20 @@ Steg zwischen den Hälften verbinden sie: **JP17 für A, JP16 für B**. Drähte 
   J1 trennen.
 - Zwischen den beiden Lötflächen einer Brücke sind es nur 0,3 mm statt 2,5 mm. Zur Netzteil-Masse bleiben die
   2,5 mm eingehalten (im Layout nachgemessen).
+
+### Alle Lötbrücken
+
+Im Auslieferungszustand sind alle offen.
+
+| Brücke | Aufdruck | Schließen |
+|---|---|---|
+| JP16, JP17 | B, A | auf der Zentrale beide, siehe oben |
+| JP15 | statt J15 | nur wenn J15 fehlt und USB am ESP32 nicht mehr gebraucht wird |
+| JP5, JP6 | Ruhe A, Ruhe B | auf der Zentrale beide, sobald der Bus benutzt wird |
+| JP4 | Abschluss | auf den beiden äußersten Platinen am Bus |
+| JP1 bis JP3, JP8 bis JP12 | 1 bis 128 | nach Adresse des Moduls, Zentrale alle offen. Mit DIP-Schalter SW3 alle offen |
+| JP7 | JP7 | normalerweise nie, hebt den Verpolschutz auf |
+| JP13, JP14 | U3 aus, U6 aus | nur zusammen mit dem Linearregler U8 beziehungsweise U9 |
 
 ### Aufdruck
 
@@ -529,6 +544,8 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 | Software | nur ESP32 | zweite Firmware und Busprotokoll |
 
 ## Reihenfolge
+
+Vorab das DevKit nachmessen (siehe [Offene Punkte](#offene-punkte) und [Platine](#platine)).
 
 1. Leistungsteil umbauen, Kurzschlussabschaltung in die Firmware.
 2. **Einen** Abschnitt mit einem fertigen Pico auf dem Steckbrett aufbauen, zuerst nur „besetzt“.
