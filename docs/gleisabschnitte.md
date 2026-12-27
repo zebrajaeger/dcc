@@ -99,7 +99,8 @@ Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
                                        └──> MX3502S (2 Komparatoren) ──> 2 GPIO: RailCom
 ```
 
-- Das Modul versorgt sich aus dem Gleis. Bei ausgeschaltetem Gleis meldet es nichts.
+- Das Modul versorgt sich aus dem Gleis. Ohne eigenes Netzteil an J16 meldet es bei
+  ausgeschaltetem Gleis nichts.
 - Ein Schaltregler TPS54202 erzeugt die 3,3 V, derselbe Typ wie für den ESP32 (siehe Versorgung mit
   3,3 V). Er verträgt 4,5 bis 28 V am Eingang [13].
 - **USB und Debugger nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
@@ -191,8 +192,14 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
   | 32 | 0,8 bis 1,4 A | etwa 160 ms |
 
   Der DRV8876 ist auf 1 A begrenzt, und die Loks brauchen davon den größten Teil. Bis etwa 8 Platinen
-  bleibt es bei der jetzigen Schaltung. Darüber brauchen die Module eine eigene, potentialfreie
-  Versorgung mit Minus an Schiene B.
+  bleibt es bei der jetzigen Schaltung. Darüber bekommen die Module ein eigenes Netzteil an J16.
+- **Eigene Modulversorgung (J16, Diode D8):** 12 bis 15 V, ein Netzteil für alle Platinen. Die höhere der
+  beiden Spannungen (Gleis oder J16) versorgt das Modul, deshalb J16 mindestens so hoch wie die
+  Gleisspannung wählen. Ohne Netzteil bleibt die Klemme frei.
+  - Das Netzteil muss **potentialfrei** sein, sein Minus liegt an Schiene B und springt mit dem Gleis.
+    **Nie das Netzteil des Leistungsteils (J1) verwenden**, das schließt die Brücke kurz.
+  - Mit J16 bleiben die Module auch bei ausgeschaltetem Gleis in Betrieb. Die Firmware darf fehlende
+    Gleisspannung dann nicht als „frei“ melden.
 - Antwort: je Abschnitt besetzt ja/nein, Lokadresse, Zähler. Bleibt sie aus, gilt der Zustand der
   Abschnitte als unbekannt, nicht als frei.
 - CAN wäre möglich, der RP2040 hat aber keinen CAN-Controller. ESP-NOW wurde verworfen: Es
@@ -249,7 +256,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 444 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 448 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
