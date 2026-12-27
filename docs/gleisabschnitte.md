@@ -139,15 +139,15 @@ Fahrbetrieb bleibt der Knoten zwischen -0,16 und 1,32 V.
 - **Besetzt:** Der ADC misst in der Mitte beider Halbbits. Die Differenz ist unabhängig von
   Toleranzen der Ruhelage. Über viele Messungen mitteln.
 - **RailCom:** Ein Doppelkomparator MX3502S je Abschnitt, eine Hälfte je Stromrichtung, mit
-  Schwellen von etwa ±45 mV um die Ruhelage (Teiler 27 kΩ, 910 Ω, 5,36 kΩ, gemeinsam für alle
+  Schwellen von etwa ±44 mV um die Ruhelage (Teiler 10 kΩ, 330 Ω, 2 kΩ, gemeinsam für alle
   Abschnitte). Der RP2040 tastet alle acht Ausgänge per PIO und DMA gleichzeitig ab und wertet
   sie danach aus. Welcher Komparator schaltet, zeigt die Stromrichtung.
 - **Geschwindigkeit:** Der MX3502S schaltet laut Datenblatt bei 25 °C in höchstens 10 ns, sofern das
   Signal die Schwelle um mindestens 5 mV überschreitet [4]. Ein RailCom-Bit dauert 4000 ns.
-- **Reserve im ungünstigsten Fall:** Widerstände mit 1 % (je 9,6 mV an Ruhelage und Schwelle),
+- **Reserve im ungünstigsten Fall:** Widerstände mit 1 % (je etwa 10 mV an Ruhelage und Schwelle),
   Offset 6,5 mV [4] und Hysterese (6 mV, davon die Hälfte) verschieben die Schwelle zusammen um
-  höchstens etwa 29 mV. Beim kleinsten Sendestrom bleiben etwa 17 mV Überschreitung, in Ruhe etwa
-  14 mV Abstand.
+  höchstens etwa 29 mV. Beim kleinsten Sendestrom bleiben etwa 19 mV Überschreitung, in Ruhe etwa
+  15 mV Abstand.
 - So schnelle Komparatoren reagieren auch auf kurze Störungen. Abblockkondensatoren direkt am
   Chip, kurze Leitungen, einzelne falsche Abtastwerte in der Software ausfiltern.
 - Die Schwellen der Norm (0 ab 10 mA, 1 bis 6 mA) [1] werden damit nicht streng eingehalten. Dafür
@@ -288,11 +288,8 @@ Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Alle übr
 LCSC-Nummer im Schaltplan.
 
 **Kosten,** nach der Stückliste im Schaltplan mit Preisen aus dem Fremdverzeichnis*: etwa 9 $ Bauteile je
-Platine ohne Klemmen. Je Bestellung kommen etwa **45 $ für 15 Extended-Sorten** und etwa 10 $ Einrichtung
+Platine ohne Klemmen. Je Bestellung kommen etwa **33 $ für 11 Extended-Sorten** und etwa 10 $ Einrichtung
 dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst löten.
-
-Vor der Bestellung die Extended-Sorten verringern. Kandidaten, für die es wahrscheinlich Basic-Teile oder
-Kombinationen daraus gibt: 910 Ω, 5,36 kΩ, 15 pF, LED.
 
 Nicht gewählt:
 
