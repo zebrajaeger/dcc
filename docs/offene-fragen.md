@@ -19,7 +19,7 @@ Antworten werden hier eingetragen. „Vorschlag“ ist eine Empfehlung, noch kei
 |---|---|---|---|
 | 7 | Welche Lok, welcher Decoder, welche Adresse? | Werkseinstellung ist meist Adresse 3 | Fleischmann 7370027 (BR 260, DB), Decoder ZIMO MX616, Adresse 3 |
 | 8 | Welches Netzteil (Spannung, Strom)? | Etwa 14 bis 15 V DC mit Strombegrenzung; am L298N fallen grob 2 bis 3 V ab | Labornetzteil, 12 V, Strombegrenzung 0,5 A |
-| 9 | Wie werden Strommessung und Kurzschlussabschaltung gelöst? | Nötig vor dem Dauerbetrieb, z. B. Stromsensor am ADC | Für Versuche: Strombegrenzung des Labornetzteils. Dauerbetrieb: geplant mit DRV8874, siehe [Planung](gleisabschnitte.md) |
+| 9 | Wie werden Strommessung und Kurzschlussabschaltung gelöst? | Nötig vor dem Dauerbetrieb, z. B. Stromsensor am ADC | Für Versuche: Strombegrenzung des Labornetzteils. Dauerbetrieb: geplant mit DRV8876, siehe [Planung](gleisabschnitte.md) |
 | 10 | Sollen Decoder-Einstellungen (CVs) gelesen oder geschrieben werden? | Später; Lesen braucht die Strommessung | offen |
 
 Hinweis zu Frage 8: Bei vielen L298N-Modulen darf der 5-V-Jumper nur bis etwa
@@ -37,5 +37,5 @@ höchstens 24 V Fahrspannung, 0,7 A Dauerstrom (1,5 A Spitze), 6 Funktionsausgä
 | 12 | Verträgt sich WLAN mit dem DCC-Signal, oder braucht es einen zweiten Controller? | Ein ESP32 | Ein ESP32 reicht, gemessen bei ausgeschaltetem Gleis (siehe README). Fahren mit WLAN: offen |
 | 13 | Warum bricht das WLAN bei voller Sendeleistung ein? | USB-Kabel, 5-V-Versorgung und Lage der Antenne prüfen; bis dahin 7 dBm | offen |
 | 14 | Wie hält die Lok an, wenn die WLAN-Bedienung ausfällt? | Lebenszeichen der Bedienung, ohne das die Firmware anhält | offen |
-| 15 | Wie werden etwa 10 Gleisabschnitte überwacht: Empfänger zentral am ESP32 oder Module an einem Bus? | Module an einem CAN-Bus, siehe [Planung](gleisabschnitte.md) | offen, nach dem ersten Versuchsaufbau |
+| 15 | Wie werden etwa 10 Gleisabschnitte überwacht: Empfänger zentral am ESP32 oder Module an einem Bus? | RP2040-Module für je 4 Abschnitte an RS-485, siehe [Planung](gleisabschnitte.md) | offen, nach dem ersten Versuchsaufbau |
 | 16 | Dürfen bei einem Kurzschluss alle Abschnitte ausfallen? | Ja, dann reicht eine Brücke | Ja |
