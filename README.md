@@ -7,6 +7,8 @@ Logic Analyzer geprüft. Die Lok fährt am L298N in beide Richtungen, das weiße
 lässt sich schalten und wechselt mit der Fahrtrichtung. Einige
 [Fragen](docs/offene-fragen.md) sind noch offen, vor allem die Kurzschlussabschaltung.
 WLAN ist nur als Signaltest erprobt, die normale Firmware benutzt es noch nicht.
+Der nächste Ausbau (neuer Leistungsteil, Gleisabschnitte, RailCom) ist in
+[docs/gleisabschnitte.md](docs/gleisabschnitte.md) geplant.
 
 ## Vorgaben
 
