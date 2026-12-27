@@ -256,7 +256,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 448 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 461 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -291,6 +291,24 @@ Vor dem Layout zu klären:
   C9002 (20 pF statt 10 pF) spart etwa 0,50 $ und eine Extended-Sorte, müsste aber selbst erprobt werden.
 - **Sicherung:** selbstrückstellend, 2 A. Mit dem Netzteil abstimmen.
 
+## Anschluss für Signale und Weichen (I2C)
+
+Das Modul liest DCC mit und kann damit auch Zubehörbefehle auswerten. Die Schaltausgänge sitzen nicht auf
+der Platine, sondern auf externen Modulen. Bisher ist nur der Anschluss gezeichnet, Firmware gibt es dafür nicht.
+
+- **J17:** Qwiic-Buchse (JST SH, 4-polig, 1 mm), 1 = Masse, 2 = 3,3 V, 3 = SDA, 4 = SCL. **J18:** Stiftleiste
+  mit 2,54 mm und gleicher Belegung, parallel dazu, wird nur bei Bedarf eingelötet.
+- SDA an GPIO24, SCL an GPIO25 (I2C0), Pull-ups je 4,7 kΩ. Die LED liegt dafür an GPIO23. Viele fertige
+  Module haben eigene Pull-ups; bei mehreren Modulen die überzähligen dort auftrennen.
+- Der Raspberry Pi Pico führt GPIO23 bis 25 nicht heraus. Auf dem Steckbrett für I2C andere Pins nehmen,
+  zum Beispiel GPIO10 und 11.
+- **Die Masse ist Schiene B und springt mit dem Gleis.** Externe Module dürfen keine Verbindung zu PC, ESP32
+  oder anderen Netzteilen haben, außer über Optokoppler oder Relais.
+- I2C ist nur für kurze Leitungen gedacht, Richtwert 30 cm.
+- Über die 3,3 V nur Bausteine und einzelne LEDs versorgen, der Strom kommt aus dem Gleis. Servos und
+  Weichenspulen brauchen eine eigene Versorgung.
+- Weichen und Signale bekommen DCC-Zubehöradressen, unabhängig von der 8-Bit-Adresse am Bus.
+
 ## Bauteile bei JLCPCB
 
 Abfrage vom 27.12.2026. Mit * markierte Werte stammen aus dem Fremdverzeichnis
@@ -308,13 +326,14 @@ Bestellung neu prüfen.
 | SP3485EN | C8963 | 1 | 319.000 | 0,23 $ | Basic |
 | Schaltregler TPS54202DDCR | C191884 | 2 | 67.700* | 0,18 $* | Extended |
 | Spule 10 µH, FXL0630-100-M | C167223 | 2 | 296.300* | 0,09 $* | Extended |
+| Qwiic-Buchse SM04B-SRSS-TB | C160404 | 1 | 69.700* | 0,22 $* | Extended |
 | Quarz 12 MHz, ABM8-272-T3 | C20625731 | 1 | 3.500* | 0,62 $* | Extended |
 
 Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Alle übrigen Teile stehen mit
 LCSC-Nummer im Schaltplan.
 
 **Kosten,** nach der Stückliste im Schaltplan mit Preisen aus dem Fremdverzeichnis*: etwa 9 $ Bauteile je
-Platine ohne Klemmen. Je Bestellung kommen etwa **33 $ für 11 Extended-Sorten** und etwa 10 $ Einrichtung
+Platine ohne Klemmen. Je Bestellung kommen etwa **36 $ für 12 Extended-Sorten** und etwa 10 $ Einrichtung
 dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst löten.
 
 Nicht gewählt:
