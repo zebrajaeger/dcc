@@ -175,8 +175,11 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
 - **Der Bus springt mit dem Gleis.** Er darf nie direkt an PC, Analyzer oder ESP32. Stecker so wählen,
   dass sie nicht mit anderen Anschlüssen verwechselt werden können.
 - Abschluss (120 Ω) nur auf den beiden äußersten Platinen, Ruhepegel (2 × 680 Ω) nur auf der Zentrale,
-  beides über Lötbrücken. Adresse ebenfalls über Lötbrücken.
+  beides über Lötbrücken. Adresse über Lötbrücken oder DIP-Schalter.
 - **Adresse mit 8 Bit** (0 bis 255), Summe der geschlossenen Brücken, alle offen ist die Zentrale. Die acht
+  Brücken liegen in einer Reihe, darüber passt ein 8-poliger DIP-Schalter (SW3, bedrahtet, 7,62 mm
+  Reihenabstand, wird nicht mitbestückt). **Mit Schalter müssen alle acht Brücken offen sein**, eine geschlossene
+  setzt ihr Bit dauerhaft und ist unter dem Schalter nicht mehr erreichbar. ON = Bit gesetzt. Die
   Bits liegen auf GPIO10 bis 17 nebeneinander. Vorschlag: 255 für Nachrichten an alle freihalten.
 - Der Adressraum gilt für die ganze Anlage, nicht für einen einzelnen Bus. Jede Adresse kommt nur einmal
   vor, auch wenn es später mehrere Busse gibt.
@@ -225,8 +228,8 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
   Zwei Varianten wären vermutlich zwei Aufträge mit doppelter Einrichtung und doppelten
   Gebühren, der Leistungsteil kostet nur etwa 1 bis 2 $ je Platine. JLCPCB bestückt ab 2 Stück [7].
   Ob ein Auftrag verschiedene Bestückungen erlaubt, vor der Bestellung klären.
-- **Größe:** JLCPCB nennt für einzelne Platinen bis 102 × 102 mm einen Sonderpreis [8]. Der Platz ist
-  noch nicht mit einem Layout geprüft, dürfte aber reichen. Die Klemmen gehören an die Ränder.
+- **Größe:** JLCPCB nennt für einzelne Platinen bis 102 × 102 mm einen Sonderpreis [8]. Alle Bauteile
+  haben auf 91 × 100 mm Platz (siehe Platine). Die Klemmen sitzen an den Rändern.
 
 ### Versorgung mit 3,3 V
 
@@ -273,7 +276,7 @@ RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufge
 
 - `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
   Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
-- Stand 27.12.2026: ERC ohne Meldung, 473 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+- Stand 27.12.2026: ERC ohne Meldung, 530 Pins ohne Abweichung. Das beweist nur, dass der Plan der
   Liste entspricht, nicht, dass die Schaltung funktioniert.
 - `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
 
@@ -317,6 +320,69 @@ Vor dem Layout zu klären:
 - **Quarz:** ABM8-272-T3, weil Raspberry Pi die Beschaltung genau dafür angibt [9]. Der Basic-Quarz
   C9002 (20 pF statt 10 pF) spart etwa 0,50 $ und eine Extended-Sorte, müsste aber selbst erprobt werden.
 - **Sicherung:** selbstrückstellend, 2 A. Mit dem Netzteil abstimmen.
+
+## Platine
+
+[hardware/dcc.kicad_pcb](../hardware/dcc.kicad_pcb), 91 × 100 mm, vier Lagen. **Stand 27.12.2026: Bauteile platziert,
+Leitungen noch nicht gezogen.** So nicht bestellbar.
+
+- Links Netzteil-Masse (ESP32, DRV8876, U3), rechts Schiene B (RP2040, Messkanäle, Bus, U6). Dazwischen
+  3 mm ohne Kupfer auf allen Lagen, nur U2 überbrückt sie. `dcc.kicad_dru` verlangt 2,5 mm Abstand zwischen
+  beiden Seiten, die Prüfung in KiCad (DRC) meldet Verstöße.
+- Lagen: oben Bauteile, darunter Masse, dann Versorgung (12 V links, 3,3 V rechts), unten Leitungen und Masse.
+- Der ESP32 steckt auf Sockeln. Darunter liegen DRV8876, Sicherung und Verpolschutz. Dort nur flache Teile
+  verwenden (Annahme: höchstens etwa 6 mm), der Elko C1 steht deshalb daneben.
+- Die Antenne des ESP32 zeigt nach oben. Die Fläche darunter ist bis zum Rand ohne Kupfer (31 × 16 mm). Am
+  Befestigungsloch H1 daneben am besten eine Kunststoffschraube verwenden, Metall könnte die Antenne stören. Die Lage der Antenne zu den
+  Steckleisten ist angenommen und am Board nachzumessen, ebenso der Platz für den USB-Stecker.
+- **Sechs Löcher für M3.** Um jedes ist auf allen Lagen ein Kreis von 7 mm Durchmesser ohne Kupfer, damit
+  ein Metallgehäuse die beiden Massen nicht verbindet.
+- **Der linke Teil ist abtrennbar**, wenn ESP32 und Leistungsteil nicht gebraucht werden. Der rechte Teil ist
+  dann 57 × 100 mm groß und hat vier eigene Löcher. Außer U2 verbindet nichts die beiden Hälften (am Layout
+  geprüft).
+  - Im Trennstreifen liegen vier gefräste Schlitze (2 mm breit), dazwischen und an den Enden fünf Stege von 5 bis
+    6,6 mm Breite. Einer liegt unter U2, damit der Chip nicht über einer Lücke sitzt.
+  - Ohne Spannung **zuerst U2 auslöten** (oder nicht bestücken), dann die Stege sägen. Nicht brechen: Biegen kann
+    Kondensatoren und Lötstellen in der Nähe beschädigen.
+  - Ohne U2 ist der Eingang RP_RX am RP2040 offen, die Firmware schaltet dort den internen Pull-up ein.
+  - Mit JLCPCB zu klären: Schlitzbreite, mögliche Mehrkosten und ob die Platine damit noch bestückt wird. Die
+    Festigkeit ist geschätzt.
+- `hardware/dcc.pretty` enthält den DIP-Schalter mit freigegebenem Platz für die Lötbrücken und die
+  USB-C-Buchse, beide abgeleitet aus der KiCad-Bibliothek (CC-BY-SA 4.0).
+- Offen: Leitungen, Durchkontaktierungen an den Kühlflächen von U8 und U9, Prüfung der Leiterbahnbreiten.
+
+### Aufdruck
+
+Anschlüsse, Taster und Lötbrücken sind mit Funktion und Pinbelegung beschriftet. Die Pinnamen wurden aus der
+Netzliste erzeugt.
+
+- **A, B** an J2, J8 und J11 bis J14: Schiene A und B. J2 ist der Ausgang der Brücke, er wird mit J8 verbunden.
+  An J11 bis J14 führt B über den Messwiderstand des Abschnitts.
+- **A, B** an J6 und J7: Busleitungen. Der Bezug läuft über Schiene B, eine Masseklemme gibt es nicht.
+- **GND** auf der rechten Hälfte ist Schiene B, nicht die Masse des Netzteils. Beide nie verbinden.
+- **K1A bis K2B** an J20: Komparatoren der Abschnitte 1 und 2 (KOMP_1A bis KOMP_2B).
+- **JP5, JP6 „Ruhe A/B“:** Ruhepegel des Busses, nur auf der Zentrale. **JP4 „Abschluss“:** 120 Ω, nur an den Enden.
+
+### Programmieren und Fehlersuche
+
+| Leiste | Zweck | Belegung |
+|---|---|---|
+| J21 | USB des RP2040, USB-C-Buchse | USB 2.0 |
+| J10 | USB des RP2040, Stiftleiste parallel zu J21 | 5 V, D-, D+, Masse |
+| J9 | SWD, z. B. für die Raspberry Pi Debug Probe | SWCLK, Masse, SWDIO |
+| J19 | Logic Analyzer, Masse Netzteil | DCC_PH, DCC_EN, GPIO16, GPIO17, GPIO5, ESP_TX, ESP_RX, DRV_FAULT, 2 × Masse |
+| J20 | Logic Analyzer, Masse Schiene B | KOMP_1A, 1B, 2A, 2B, BUS_TX, BUS_RX, BUS_DIR, DEBUG (GPIO19), 2 × Masse |
+
+- **J21 und J10 nie gleichzeitig anschließen**, die Leitungen sind direkt verbunden.
+- J21 ist C2765186 (Extended, 0,07 $, 1,1 Mio. auf Lager, Stand 27.12.2026). USB-Buchsen als Basic-Teil bietet
+  JLCPCB laut Teilefilter nicht an, Micro-USB (C10418) war teurer und gilt dort als schwer zu bestücken. Der
+  Footprint folgt dem Datenblatt, probeweise bestückt ist er nicht. Kein eigener ESD-Schutz.
+- **J9, J10, J20 und J21 liegen auf Schiene B.** Ist der PC gleichzeitig mit dem ESP32 oder einem geerdeten Netzteil
+  verbunden, schließt er die Brücke kurz. USB und SWD nur bei abgeklemmtem Gleis.
+- **Messen im Betrieb an J20** nur mit galvanisch getrenntem USB (USB-Isolator) vor dem Analyzer. J19 und J20
+  nie mit demselben Analyzer gleichzeitig verbinden.
+- Nicht herausgeführt, weil die Pull-ups des Analyzers stören: `GLEIS_EIN` (das Gleis könnte bei stehendem ESP32
+  angehen) und `DCC_LESEN` (Spannungsteiler). Das mitgelesene DCC-Signal kann die Firmware an DEBUG ausgeben.
 
 ## Anschluss für Signale und Weichen (I2C)
 
@@ -402,7 +468,7 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 3. Cutout erzeugen und mit dem Analyzer nachmessen.
 4. CVs schreiben können, RailCom im Decoder einschalten (CV 29, Bit 3), Empfang mit
    einem MX3502S testen.
-5. Erst danach das Layout der gemeinsamen Platine zeichnen und bestellen. Ein Fehler betrifft alle Platinen.
+5. Erst danach die gemeinsame Platine bestellen. Das Layout ist begonnen und wird an die Ergebnisse angepasst. Ein Fehler betrifft alle Platinen.
 
 ## Quellen
 

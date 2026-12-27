@@ -1,0 +1,5 @@
+(version 1)
+# Die beiden Massebereiche dürfen sich nur am Isolator U2 nahekommen.
+(rule "Trennung Netzteil und Schiene B"
+	(constraint clearance (min 2.5mm))
+	(condition "A.hasNetclass('Netzteil*') && !B.hasNetclass('Netzteil*') && B.NetName != ''"))
