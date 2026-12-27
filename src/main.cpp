@@ -1,6 +1,9 @@
 #include <Arduino.h>
 
 #include "dcc_signal.h"
+#ifdef WLAN_TEST
+#include "wlantest/wlan_test.h"
+#endif
 
 static constexpr int PIN_IN1 = 18;
 static constexpr int PIN_IN2 = 19;
@@ -91,6 +94,9 @@ static void execute(String line) {
   line.trim();
   line.toLowerCase();
   if (line.isEmpty()) return;
+#ifdef WLAN_TEST
+  if (wlanTestCommand(line)) return;
+#endif
   const int space = line.indexOf(' ');
   const String command = space < 0 ? line : line.substring(0, space);
   String argument = space < 0 ? "" : line.substring(space + 1);

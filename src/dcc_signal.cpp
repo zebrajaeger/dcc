@@ -10,6 +10,11 @@ static constexpr uint16_t ONE_US = 58;
 static constexpr uint16_t ZERO_US = 100;
 static constexpr uint8_t PREAMBLE_BITS = 16;  // mindestens 14
 
+// RMT-Puffer in Bits, wird in Hälften nachgefüllt. 512 ist das Maximum und belegt
+// alle acht RMT-Kanäle. Das übersteht Interruptsperren bis etwa 30 ms (Schreiben in
+// den Flash), verzögert aber jeden Befehl um bis zu etwa 75 ms.
+static constexpr size_t BUFFER_BITS = 512;
+
 // Je Funktionsgruppe: Fahren, Idle, Funktion, Idle. Die Idle-Pakete halten die
 // 5 ms Abstand zwischen zwei Paketen an dieselbe Adresse ein.
 static constexpr uint8_t SLOTS_PER_GROUP = 4;
@@ -77,7 +82,7 @@ void dccSignalBegin(int pin) {
   channelConfig.gpio_num = static_cast<gpio_num_t>(pin);
   channelConfig.clk_src = RMT_CLK_SRC_DEFAULT;
   channelConfig.resolution_hz = 1000000;
-  channelConfig.mem_block_symbols = 64;
+  channelConfig.mem_block_symbols = BUFFER_BITS;
   channelConfig.trans_queue_depth = 1;
   rmt_channel_handle_t channel = nullptr;
   ESP_ERROR_CHECK(rmt_new_tx_channel(&channelConfig, &channel));

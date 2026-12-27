@@ -34,3 +34,6 @@ höchstens 24 V Fahrspannung, 0,7 A Dauerstrom (1,5 A Spitze), 6 Funktionsausgä
 | Nr. | Frage | Vorschlag | Antwort |
 |---|---|---|---|
 | 11 | Welche Funktion unterdrückt das Licht? | Bei `licht an` F1 bis F12 einzeln ein- und ausschalten, mit F1 beginnen | offen |
+| 12 | Verträgt sich WLAN mit dem DCC-Signal, oder braucht es einen zweiten Controller? | Ein ESP32 | Ein ESP32 reicht, gemessen bei ausgeschaltetem Gleis (siehe README). Fahren mit WLAN: offen |
+| 13 | Warum bricht das WLAN bei voller Sendeleistung ein? | USB-Kabel, 5-V-Versorgung und Lage der Antenne prüfen; bis dahin 7 dBm | offen |
+| 14 | Wie hält die Lok an, wenn die WLAN-Bedienung ausfällt? | Lebenszeichen der Bedienung, ohne das die Firmware anhält | offen |

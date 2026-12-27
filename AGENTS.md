@@ -33,11 +33,17 @@ Am ESP32 hängen ein L298N, ein Gleis und eine echte Lok.
   die Idle-Pakete.
 - Schreibzugriffe auf den Flash (z. B. NVS) können den Interrupt verzögern und das Signal
   stören. Wer so etwas ergänzt, muss es mit dem Analyzer nachmessen.
+- Der RMT-Puffer von 512 Bit fängt kurze Sperren ab (Messwerte in der README). Nicht
+  verkleinern. Er belegt alle RMT-Kanäle, weitere RMT-Nutzung ist damit nicht möglich.
+- WLAN: Sendeleistung nach jedem Verbinden auf `WIFI_POWER_8_5dBm` setzen und
+  `WiFi.persistent(false)` verwenden.
 
 ## Prüfen
 
 - Nach Änderungen an `src/` bauen, nach Änderungen am Signal zusätzlich aufspielen und mit
   `tools/check_dcc.py --stand` messen. Neue Befehle oder Pakete dort ergänzen.
+- Nach Änderungen an WLAN oder Flash-Zugriffen die Umgebung `wlantest` aufspielen und mit
+  `tools/check_wlan.py` messen (Gleis bleibt aus), danach wieder `esp32dev` aufspielen.
 - Für andere Messungen gibt es den Skill `.agents/skills/logic-analyzer/SKILL.md`. Inhalte nur
   dort pflegen, `.claude/skills/` enthält lediglich einen Verweis.
 - Der Analyzer hat Pull-ups: Dauerhaft high kann auch eine offene Leitung bedeuten.
@@ -45,6 +51,8 @@ Am ESP32 hängen ein L298N, ein Gleis und eine echte Lok.
 
 ## Repo
 
+- `config.h` enthält WLAN-Zugangsdaten: nie committen, nie ausgeben. Vorlage ist
+  `config.example.h` mit leeren Werten.
 - Das Repo ist öffentlich: keine Datenblätter oder Bilder Dritter committen, nur Links in
   `Datasheets/source.md`.
 - Dokumentation, Kommentare und Commit-Nachrichten auf Deutsch, Bezeichner im Code auf Englisch.

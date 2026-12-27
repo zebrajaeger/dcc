@@ -1,7 +1,7 @@
 .pio/
 .vscode/
 *.sr
-
+config.h
 # Unterlagen Dritter, nur lokal (Links in Datasheets/source.md)
 Datasheets/*
 !Datasheets/source.md

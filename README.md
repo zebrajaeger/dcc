@@ -2,10 +2,11 @@
 
 Ansteuerung einer digitalen Spur-N-Lok (DCC) mit einem ESP32.
 
-**Stand (26.12.2026):** DCC-Signal und serielle Konsole sind implementiert und mit dem
+**Stand (27.12.2026):** DCC-Signal und serielle Konsole sind implementiert und mit dem
 Logic Analyzer geprüft. Die Lok fährt am L298N in beide Richtungen, das weiße Licht
 lässt sich schalten und wechselt mit der Fahrtrichtung. Einige
 [Fragen](docs/offene-fragen.md) sind noch offen, vor allem die Kurzschlussabschaltung.
+WLAN ist nur als Signaltest erprobt, die normale Firmware benutzt es noch nicht.
 
 ## Vorgaben
 
@@ -85,7 +86,9 @@ Aufdruck unter der Lok: `U7370027-1` und `9 48 c5`.
 - `src/dcc_signal.*`: endloses Signal über RMT (1-Bit 2 × 58 µs, 0-Bit 2 × 100 µs)
 - `src/main.cpp`: Konsole und Zustand der Lok
 - `src/pintest/`: Verdrahtungstest
+- `src/wlantest/`: WLAN- und Flash-Last für den Signaltest
 - `tools/check_dcc.py`: automatische Signalprüfung mit dem Analyzer
+- `tools/check_wlan.py`: Signalprüfung unter WLAN- und Flash-Last
 
 ## Am Gerät festgestellt
 
@@ -97,6 +100,53 @@ Aufdruck unter der Lok: `U7370027-1` und `9 48 c5`.
   `core dump data check failed`, der Start gelingt trotzdem.
 - Der Analyzer hat interne Pull-ups (10 kΩ gegen 3,3 V). Offene Leitungen und nicht
   getriebene Pins erscheinen deshalb als high.
+
+## WLAN und DCC auf einem ESP32
+
+Gemessen am 27.12.2026 mit `tools/check_wlan.py`, je Fall 3 × 5 s, Gleis aus. Angegeben
+sind die Fehler (falsche Prüfsumme oder zerstörte Präambel) bei je rund 2350 Paketen:
+
+| RMT-Puffer | ohne Last | WLAN | Flash schreiben | WLAN und Flash |
+|---|---|---|---|---|
+| 64 Bit | 0 | 0 | 273 | 215 |
+| 256 Bit | 0 | 0 | 54 | 49 |
+| 512 Bit (Standard) | 0 | 0 | 0 | 0 |
+
+- WLAN allein stört das Signal nicht, Schreibzugriffe auf den Flash schon.
+- WLAN-Last war hier ein eigener Zugangspunkt mit dauernder Netzsuche.
+- Der große Puffer verzögert Befehle rechnerisch um bis zu etwa 75 ms, auch den Nothalt `!`.
+  `aus` schaltet ENA direkt und ist davon nicht betroffen.
+- Auch mit 512 Bit den Flash möglichst nur bei ausgeschaltetem Gleis beschreiben: Löschen
+  kann länger dauern als in dieser Messung.
+
+Mit `--netz` im echten WLAN, Puffer 512 Bit, zwei Läufe mit je 3 × 5 s pro Fall:
+
+| Fall | Last in 15 s (Lauf 1 / Lauf 2) | DCC-Fehler |
+|---|---|---|
+| verbunden | keine | 0 |
+| Datenverkehr | 1758 / 691 KiB, 136 / 112 Webanfragen | 0 |
+| Datenverkehr und Flash | 1986 / 684 KiB, 132 / 109 Webanfragen, 604 / 645 Schreibvorgänge | 0 |
+| Neuverbinden | 4 / 2 Neuverbindungen | 0 |
+
+- **Sendeleistung begrenzen:** Mit voller Leistung (19,5 dBm) brach die Verbindung nach
+  Sekunden zusammen, auch ohne DCC-Signal. Mit `WiFi.setTxPower(WIFI_POWER_8_5dBm)`
+  (eingestellt werden 7 dBm) blieb sie nutzbar. Der Aufruf wirkt nur nach dem Verbinden und
+  muss nach jeder Anmeldung wiederholt werden.
+- Vermutete Ursache, nicht gemessen: Spannungseinbrüche beim Senden oder die Lage der Antenne.
+- **Nicht geprüft:** OTA-Updates und das Fahren mit aktivem WLAN.
+
+Mit `--direkt` spannt der ESP32 ein eigenes Netz auf, der PC verbindet sich ohne Router.
+Je Leistung drei unabhängige Versuche, Summe beider Richtungen nach 12 s:
+
+| Sendeleistung | Datenmenge | Verlauf |
+|---|---|---|
+| 7 dBm | 6192 bis 6250 KiB | gleichmäßig, rund 510 KiB/s |
+| 18 dBm (voll) | 2569 bis 3410 KiB | startet gleich schnell, bricht nach etwa 4 s ein |
+
+- Ohne Router ist das WLAN deutlich schneller, und alle Pings vor der Last kamen an.
+- Der Einbruch bei voller Leistung bleibt auch ohne Router. Das spricht für eine Ursache am
+  ESP32-Aufbau und nicht am Router.
+- Das DCC-Signal blieb auch bei dieser Last fehlerfrei, mit und ohne Flash-Schreibzugriffe.
 
 ## Sicherheit
 
@@ -140,4 +190,26 @@ Nur die Funktionen prüfen (Gleis bleibt aus, kein Fahrbefehl):
 
 ```powershell
 & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" tools\check_dcc.py --stand
+```
+
+Signal unter WLAN- und Flash-Last prüfen (Gleis bleibt aus). Für `--netz` vorher
+`config.example.h` nach `config.h` kopieren und die WLAN-Zugangsdaten eintragen. Danach wieder die normale
+Firmware aufspielen:
+
+```powershell
+& "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" run -e wlantest -t upload
+```
+
+```powershell
+& "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" tools\check_wlan.py
+```
+
+```powershell
+& "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" tools\check_wlan.py --netz
+```
+
+Direkt mit dem ESP32 verbinden, ohne Router (der PC sollte per Kabel im Internet sein):
+
+```powershell
+& "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" tools\check_wlan.py --direkt
 ```
