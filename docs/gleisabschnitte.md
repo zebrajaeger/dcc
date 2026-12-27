@@ -87,7 +87,7 @@ vor den Messwiderständen. Für das Modul ist die Messspannung dann klein und ru
 ```
 Schiene A ──┬── Diode ── Elko ── AMS1117 ── 3,3 V (Modul)
             └── 47 kΩ ──┬── GPIO: DCC-Signal mitlesen
-                        └── 12 kΩ und Klemmdiode ── Modulmasse
+                        └── 15 kΩ und Klemmdiode ── Modulmasse
 
 Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
                          ├── D1 ──>|───┤
@@ -106,7 +106,7 @@ Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
   Schaltregler vorsehen (z. B. TPS5430).
 - **USB und Debugger nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
   Masse des PCs.
-- Zum Bus muss das Modul galvanisch getrennt sein, weil alle anderen Massen dort anders liegen.
+- Der ESP32 liegt auf der Masse des Netzteils und muss deshalb galvanisch getrennt sein (siehe Bus).
 
 ### Messwiderstand
 
@@ -166,10 +166,15 @@ den Beginn der Pause und die angesprochene Adresse, der es die Antwort zuordnen 
 
 ### Bus
 
-- RS-485, der ESP32 fragt die Module reihum ab. Bei drei bis vier Modulen genügen 19200 Baud,
-  das schaffen auch einfache Optokoppler (TX, RX, Sendefreigabe).
-- Leitungen: 5 V, GND, A, B. Die 5 V versorgen nur die Busseite, je Modul mit eigenem 3,3-V-Regler.
-- Adresse über Lötbrücken.
+- RS-485 mit SP3485, nur zwei Leitungen (A, B). Als gemeinsamer Bezug dient Schiene B, die ohnehin zu
+  jedem Modul führt. Zwischen den Modulen ist deshalb keine Trennung nötig.
+- **Getrennt wird nur einmal:** Zwei Optokoppler verbinden den ESP32 mit dem RP2040 der Zentrale
+  (serielle Schnittstelle, GPIO25 und GPIO26). Dieser RP2040 hat Adresse 0 und fragt die anderen ab.
+- Startwert für die Optokoppler sind 9600 bis 19200 Baud, die Grenze ist zu messen.
+- **Der Bus springt mit dem Gleis.** Er darf nie direkt an PC, Analyzer oder ESP32. Stecker so wählen,
+  dass sie nicht mit anderen Anschlüssen verwechselt werden können.
+- Abschluss (120 Ω) nur auf den beiden äußersten Platinen, Ruhepegel (2 × 680 Ω) nur auf der Zentrale,
+  beides über Lötbrücken. Adresse ebenfalls über Lötbrücken (0 bis 7).
 - Antwort: je Abschnitt besetzt ja/nein, Lokadresse, Zähler. Bleibt sie aus, gilt der Zustand der
   Abschnitte als unbekannt, nicht als frei.
 - CAN wäre möglich, der RP2040 hat aber keinen CAN-Controller. ESP-NOW wurde verworfen: Es
@@ -182,13 +187,11 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
 | Bereich | Masse | Inhalt | Zentrale | Weitere Platinen |
 |---|---|---|---|---|
 | Steuerung und Leistung | Netzteil | Steckplatz für das ESP32 DevKit, DRV8876 | in Betrieb | ungenutzt, ohne ESP32 |
-| Bus | Netzteil | SP3485, 3,3-V-Regler | in Betrieb | in Betrieb |
-| Sensoren | Schiene B | RP2040, vier Abschnitte, eigener 3,3-V-Regler | in Betrieb | in Betrieb |
+| Sensoren und Bus | Schiene B | RP2040, vier Abschnitte, SP3485, 3,3-V-Regler | in Betrieb | in Betrieb |
 
-- **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur die drei
-  Optokoppler zwischen SP3485 und RP2040 überbrücken die Grenze.
-- Auch auf der Zentrale sprechen ESP32 und RP2040 nur über den Bus. Der ESP32 braucht dafür einen
-  eigenen Bustreiber, also einen zweiten SP3485. Alle RP2040 laufen mit derselben Firmware.
+- **Zwei Massebereiche** mit deutlichem Abstand, ohne gemeinsame Kupferfläche. Nur die zwei
+  Optokoppler zwischen ESP32 und RP2040 überbrücken die Grenze.
+- Alle RP2040 laufen mit derselben Firmware. Adresse 0 übernimmt zusätzlich die Abfrage des Busses.
 - **Brückenausgang und Gleiseingang haben getrennte Klemmen.** Auf der Zentrale verbinden zwei
   Drähte beide, auf den anderen Platinen bleibt der Brückenausgang frei. Nie zwei Brücken an
   dasselbe Gleis anschließen. Eine stärkere Brücke lässt sich so später extern anschließen.
@@ -199,8 +202,28 @@ Zentrale und Module sind dieselbe Platine. Für 12 Abschnitte sind drei Stück n
   Ob ein Auftrag verschiedene Bestückungen erlaubt, vor der Bestellung klären.
 - **Größe:** JLCPCB nennt für einzelne Platinen bis 102 × 102 mm einen Sonderpreis [8]. Der Platz ist
   noch nicht mit einem Layout geprüft, dürfte aber reichen. Die Klemmen gehören an die Ränder.
-- **Offen:** woher die 5 V für ESP32 und Bus kommen, vom USB-Anschluss des DevKits oder von einem
-  Schaltregler an den 12 V.
+- **5 V für den ESP32:** vorerst über USB am DevKit oder über die Klemme J5. Ob beides zugleich
+  zulässig ist, ist nicht geprüft.
+
+## Schaltplan
+
+KiCad 10, [hardware/dcc.kicad_pro](../hardware/dcc.kicad_pro), vier Blätter: Leistungsteil und ESP32,
+RP2040, Versorgung und Bus, Messkanäle. **Gezeichnet und gerechnet, nicht aufgebaut.**
+
+- `hardware/verbindungen.txt` ist die Sollliste aller Verbindungen. `tools/check_netz.py` vergleicht sie
+  Pin für Pin mit der Netzliste. Wer eine Verbindung ändert, ändert beides.
+- Stand 27.12.2026: ERC ohne Meldung, 390 Pins ohne Abweichung. Das beweist nur, dass der Plan der
+  Liste entspricht, nicht, dass die Schaltung funktioniert.
+- `hardware/dcc.kicad_sym` enthält eigene und aus der KiCad-Bibliothek abgeleitete Symbole (CC-BY-SA 4.0).
+
+Vor dem Layout zu klären:
+
+- **ESP32 DevKit:** Angenommen sind 30 Pins. Pinfolge und Reihenabstand am eigenen Board prüfen.
+- **LTV-217 und SM712:** übliche Pinbelegung verwendet, nicht mit dem Datenblatt verglichen.
+- **Lötflächen** aller Gehäuse mit den Datenblättern vergleichen, vor allem DRV8876 und LTV-217.
+- **Quarz:** ABM8-272-T3, weil Raspberry Pi die Beschaltung genau dafür angibt [9]. Der Basic-Quarz
+  C9002 (20 pF statt 10 pF) spart etwa 0,50 $ und eine Extended-Sorte, müsste aber selbst erprobt werden.
+- **Sicherung:** selbstrückstellend, 2 A. Mit dem Netzteil abstimmen.
 
 ## Bauteile bei JLCPCB
 
@@ -215,13 +238,13 @@ Bestellung neu prüfen.
 | Doppelkomparator MX3502S | C19269867 | 4 | 16.900 | 0,32 $ | Extended |
 | Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Extended, evtl. ohne Gebühr |
 | 4,7 Ω 1206, RC1206FR-074R7L | C137258 | 4 | 185.500* | 0,02 $* | Extended |
-| Optokoppler LTV-217-B-G | C115450 | 3 | 602.100 | 0,08 $ | Basic |
+| Optokoppler LTV-217-B-G | C115450 | 2 | 602.100 | 0,08 $ | Basic |
 | SP3485EN | C8963 | 1 | 319.000 | 0,23 $ | Basic |
-| AMS1117-3.3 | C6186 | 2 | 823.700* | 0,21 $* | Basic |
-| Quarz 12 MHz, X322512MSB4SI | C9002 | 1 | 426.400* | 0,10 $* | Basic |
+| AMS1117-3.3 | C6186 | 1 | 823.700* | 0,21 $* | Basic |
+| Quarz 12 MHz, ABM8-272-T3 | C20625731 | 1 | 3.500* | 0,62 $* | Extended |
 
-Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Für den Busanschluss des
-ESP32 kommt ein zweiter SP3485EN je Platine dazu.
+Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended. Alle übrigen Teile stehen mit
+LCSC-Nummer im Schaltplan.
 
 **Kosten:** grob 7 bis 8 $ Bauteile je Platine mit Leistungsteil. Je Bestellung kommen etwa 15 bis 18 $ für
 Extended-Sorten und etwa 10 $ Einrichtung dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst
@@ -262,7 +285,7 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 3. Cutout erzeugen und mit dem Analyzer nachmessen.
 4. CVs schreiben können, RailCom im Decoder einschalten (CV 29, Bit 3), Empfang mit
    einem MX3502S testen.
-5. Erst danach die gemeinsame Platine entwerfen und bestellen. Ein Fehler betrifft alle Platinen.
+5. Erst danach das Layout der gemeinsamen Platine zeichnen und bestellen. Ein Fehler betrifft alle Platinen.
 
 ## Quellen
 
@@ -275,3 +298,4 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 - [6] [Datenblatt TLV3502](https://www.ti.com/lit/gpn/tlv3502)
 - [7] [JLCPCB, Prototypen-Bestückung](https://jlcpcb.com/solutions/pcb-prototype-assembly)
 - [8] [JLCPCB, Aufpreise](https://jlcpcb.com/help/article/In-what-cases-will-there-be-charged-extra)
+- [9] Raspberry Pi, „Hardware design with RP2040“ (RP-008279)

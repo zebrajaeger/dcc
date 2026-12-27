@@ -5,3 +5,9 @@ config.h
 # Unterlagen Dritter, nur lokal (Links in Datasheets/source.md)
 Datasheets/*
 !Datasheets/source.md
+# KiCad: lokale Einstellungen, Sicherungen, Ausgaben
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck
+hardware/*.pdf

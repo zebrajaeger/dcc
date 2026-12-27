@@ -48,6 +48,8 @@ Am ESP32 hängen ein L298N, ein Gleis und eine echte Lok.
   dort pflegen, `.claude/skills/` enthält lediglich einen Verweis.
 - Der Analyzer hat Pull-ups: Dauerhaft high kann auch eine offene Leitung bedeuten.
 - Er misst nur die Kopien an GPIO16, 17 und 5, nicht die Leitungen zum L298N.
+- Nach Änderungen am Schaltplan ERC und `tools/check_netz.py` laufen lassen (Aufruf im Skript).
+  `kicad-cli` liegt unter `%LOCALAPPDATA%\Programs\KiCad\10.0\bin`. `hardware/verbindungen.txt` mitpflegen.
 
 ## Repo
 
