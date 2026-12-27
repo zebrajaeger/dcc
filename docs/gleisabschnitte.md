@@ -95,10 +95,12 @@ Schiene B = Modulmasse ──┬── R 4,7 Ω ──┬── Abschnitt n
                                      1 kΩ
                                        │
               3,3 V ── 4,7 kΩ ─────────┼──> ADC: besetzt
-                                       └──> 2 × TLV3201 ──> 2 GPIO: RailCom
+                                       └──> MX3502S (2 Komparatoren) ──> 2 GPIO: RailCom
 ```
 
 - Das Modul versorgt sich aus dem Gleis. Bei ausgeschaltetem Gleis meldet es nichts.
+- Der AMS1117 wird warm: Bei 12 V und 50 mA setzt er 0,4 W um, die Komparatoren können bis zu
+  0,35 W hinzufügen. Genug Kupferfläche vorsehen oder gleich einen Schaltregler wählen.
 - Der AMS1117 verträgt höchstens 15 V am Eingang. Bei höherer Gleisspannung einen
   Schaltregler vorsehen (z. B. TPS5430).
 - **USB und Debugger nur bei abgeklemmtem Gleis anschließen**, sonst liegt Schiene B auf der
@@ -137,15 +139,18 @@ Fahrbetrieb bleibt der Knoten zwischen -0,16 und 1,32 V.
 
 - **Besetzt:** Der ADC misst in der Mitte beider Halbbits. Die Differenz ist unabhängig von
   Toleranzen der Ruhelage. Über viele Messungen mitteln.
-- **RailCom:** Zwei TLV3201 je Abschnitt, einer je Stromrichtung, mit Schwellen von etwa ±45 mV
-  um die Ruhelage (Teiler 27 kΩ, 910 Ω, 5,36 kΩ, gemeinsam für alle Abschnitte). Der RP2040
-  tastet alle acht Ausgänge per PIO und DMA gleichzeitig ab und wertet sie danach aus. Welcher
-  Komparator schaltet, zeigt die Stromrichtung.
-- **Geschwindigkeit:** Der TLV3201 schaltet laut Datenblatt in höchstens 50 ns, sofern das
-  Signal die Schwelle um mindestens 20 mV überschreitet [4]. Ein RailCom-Bit dauert 4000 ns.
+- **RailCom:** Ein Doppelkomparator MX3502S je Abschnitt, eine Hälfte je Stromrichtung, mit
+  Schwellen von etwa ±45 mV um die Ruhelage (Teiler 27 kΩ, 910 Ω, 5,36 kΩ, gemeinsam für alle
+  Abschnitte). Der RP2040 tastet alle acht Ausgänge per PIO und DMA gleichzeitig ab und wertet
+  sie danach aus. Welcher Komparator schaltet, zeigt die Stromrichtung.
+- **Geschwindigkeit:** Der MX3502S schaltet laut Datenblatt bei 25 °C in höchstens 10 ns, sofern das
+  Signal die Schwelle um mindestens 5 mV überschreitet [4]. Ein RailCom-Bit dauert 4000 ns.
 - **Reserve im ungünstigsten Fall:** Widerstände mit 1 % (je 9,6 mV an Ruhelage und Schwelle),
-  Offset 3 mV und Hysterese verschieben die Schwelle zusammen um höchstens etwa 23 mV. Beim
-  kleinsten Sendestrom bleiben 25 mV Überschreitung, in Ruhe etwa 20 mV Abstand.
+  Offset 6,5 mV [4] und Hysterese (6 mV, davon die Hälfte) verschieben die Schwelle zusammen um
+  höchstens etwa 29 mV. Beim kleinsten Sendestrom bleiben etwa 17 mV Überschreitung, in Ruhe etwa
+  14 mV Abstand.
+- So schnelle Komparatoren reagieren auch auf kurze Störungen. Abblockkondensatoren direkt am
+  Chip, kurze Leitungen, einzelne falsche Abtastwerte in der Software ausfiltern.
 - Die Schwellen der Norm (0 ab 10 mA, 1 bis 6 mA) [1] werden damit nicht streng eingehalten. Dafür
   wären genauere Widerstände (0,1 %) und ein Abgleich nötig.
 - **Nur mit dem ADC, ohne Komparator:** 500.000 Messungen pro Sekunde sind zwei je Bit. In einer
@@ -179,7 +184,7 @@ Bestellung neu prüfen.
 |---|---|---|---|---|---|
 | RP2040 | C2040 | 1 | 94.600 | 1,08 $ | Extended |
 | Flash W25Q16JVSSIQ | C131025 | 1 | 31.100 | 1,29 $ | Extended |
-| Komparator TLV3201AIDBVR | C105188 | 8 | 37.500 | 0,64 $ ab 30 | Extended |
+| Doppelkomparator MX3502S | C19269867 | 4 | 16.900 | 0,32 $ | Extended |
 | Diode S3MB | C18199102 | 9 | 250.700 | 0,03 $ | Extended, evtl. ohne Gebühr |
 | 4,7 Ω 1206, RC1206FR-074R7L | C137258 | 4 | 185.500* | 0,02 $* | Extended |
 | Optokoppler LTV-217-B-G | C115450 | 3 | 602.100 | 0,08 $ | Basic |
@@ -189,7 +194,7 @@ Bestellung neu prüfen.
 
 Leistungsteil: DRV8876PWPR (C575551), 15.900 Stück, 0,73 $, Extended.
 
-**Kosten:** grob 9 bis 10 $ Bauteile je Modul. Je Bestellung kommen etwa 12 bis 15 $ für
+**Kosten:** grob 5 bis 6 $ Bauteile je Modul. Je Bestellung kommen etwa 12 bis 15 $ für
 Extended-Sorten und etwa 10 $ Einrichtung dazu, außerdem Platinen, Versand und Zoll. Klemmen selbst
 löten.
 
@@ -201,11 +206,11 @@ Nicht gewählt:
 | INA240A1DR | 3,73 $ ab 10 Stück, bei 10 Abschnitten der teuerste Posten |
 | STM32G0B1 | etwa 2.000 Stück*, 7,76 $* |
 | LM393 | 0,06 $ und Basic, aber 1,3 µs bei kleiner Übersteuerung [5]: zu unsicher bei 4 µs je Bit |
-| TLV3502 (zwei Komparatoren) | nur 2.100 Stück, 2,76 $ ab 10 Stück |
+| TLV3201 | schnell und genauer, aber 24 Stück für drei Module kosten etwa 18 $ statt 4 $ |
+| LMV331TP | 0,08 $, nennt die Schaltzeit aber nur typisch und nur bei stärkeren Signalen (100 mV) |
 
-Ausweichtypen für den TLV3201, falls er nicht lieferbar ist: LMV7219M5X (C283912, 21.100 Stück,
-0,57 $ ab 30) und TP1961-TR (C124557, 17.700 Stück, 0,38 $ ab 30). Beide sind schnell genug. Vor dem
-Einsatz Anschlussbelegung, Offset und Hysterese vergleichen, der LMV7219 hat rund 7 mV Hysterese.
+**Direkter Ersatz für den MX3502S:** TLV3502AIDR von Texas Instruments (C131165, 2.100 Stück,
+2,76 $ ab 10). Anschlussbelegung, Offset und Hysterese stimmen laut Datenblatt überein [6].
 
 ## Zentrale Empfänger am ESP32 (Variante A)
 
@@ -227,7 +232,7 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
 2. **Einen** Abschnitt mit einem fertigen Pico auf dem Steckbrett aufbauen, zuerst nur „besetzt“.
 3. Cutout erzeugen und mit dem Analyzer nachmessen.
 4. CVs schreiben können, RailCom im Decoder einschalten (CV 29, Bit 3), Empfang mit
-   zwei TLV3201 testen.
+   einem MX3502S testen.
 5. Erst danach Platine entwerfen und bestellen.
 
 ## Quellen
@@ -236,5 +241,6 @@ DCC-Paket den nächsten auf eine serielle Schnittstelle des ESP32.
   Es ist ein Entwurf, vor dem Bau mit der gültigen Fassung vergleichen.
 - [2] [Datenblatt DRV8876](https://www.ti.com/lit/gpn/drv8876)
 - [3] [Pololu 4036](https://www.pololu.com/product/4036)
-- [4] [Datenblatt TLV3201](https://www.ti.com/lit/gpn/tlv3201)
+- [4] [Datenblatt MX3502S](https://www.maxinmicro.com/action/download?file=96)
 - [5] [Datenblatt LM393](https://www.ti.com/lit/gpn/lm393)
+- [6] [Datenblatt TLV3502](https://www.ti.com/lit/gpn/tlv3502)
